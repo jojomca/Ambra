@@ -3,149 +3,236 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ambra – kleine Siege an schweren Tagen</title>
-<meta name="description" content="Ambra hilft dir an schweren Tagen mit sehr kleinen Aufgaben, Belohnungen und jemandem, der zuhört.">
+<title>Ambra. Kleine Siege an schweren Tagen</title>
+<meta name="description" content="Ambra hilft dir an schweren Tagen mit sehr kleinen Aufgaben, Belohnungen, einem Tagebuch und verständlichen Erklärungen zu Depression.">
 <meta name="theme-color" content="#FAF5FF">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpolygon points='20,2 24.5,13 36,11 28,20 36,29 24.5,27 20,38 15.5,27 4,29 12,20 4,11 15.5,13' fill='%23C4B5FD' stroke='%234C1D95' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ambra">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,500&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <div class="page">
 
-<header class="top">
+<header class="top" id="app-header">
   <a href="#heute" class="logo" aria-label="Ambra, zur Startseite">
-    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 24.5,13 36,11 28,20 36,29 24.5,27 20,38 15.5,27 4,29 12,20 4,11 15.5,13" fill="#C4B5FD" stroke="#4C1D95" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><polygon class="logo-star" points="20,2 24.5,13 36,11 28,20 36,29 24.5,27 20,38 15.5,27 4,29 12,20 4,11 15.5,13"/></svg>
     <span>ambra<span class="dot">.</span></span>
   </a>
   <nav class="nav" aria-label="Hauptmenü">
     <a href="#heute" data-tab="heute">Heute</a>
     <a href="#woche" data-tab="woche">Woche</a>
+    <a href="#tagebuch" data-tab="tagebuch">Tagebuch</a>
     <a href="#belohnungen" data-tab="belohnungen">Belohnungen</a>
     <a href="#verstehen" data-tab="verstehen">Verstehen</a>
-    <a href="#reden" data-tab="reden">Reden</a>
+    <a href="#mehr" data-tab="mehr">Mehr</a>
   </nav>
-  <div class="points-pill" aria-live="polite">
-    <svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#EDE9FE"/><path d="M15 8.5l1.9 4 4.4.5-3.3 3 .9 4.3L15 18.1l-3.9 2.2.9-4.3-3.3-3 4.4-.5z" fill="#7C3AED"/></svg>
-    <span id="points" class="mono">0</span><span class="pts-word">Punkte</span>
-  </div>
+  <a href="#belohnungen" class="points-pill" aria-live="polite" aria-label="Deine Punkte">
+    <svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle class="pp-bg" cx="15" cy="15" r="13"/><path class="pp-star" d="M15 8.5l1.9 4 4.4.5-3.3 3 .9 4.3L15 18.1l-3.9 2.2.9-4.3-3.3-3 4.4-.5z"/></svg>
+    <span id="points" class="num">0</span><span class="pts-word">Punkte</span>
+  </a>
 </header>
 
 <main>
 
-<!-- HEUTE -->
 <section id="tab-heute" class="tab" data-name="heute">
   <div class="hero">
-    <div class="hero-text">
-      <p class="date hand" id="today-date"></p>
-      <h1 id="greeting">Hallo.<br>Heute zählt jeder <mark>kleine Sieg.</mark></h1>
-      <p class="lead">Du musst heute nicht alles schaffen. Nur das Nächste. Zähneputzen zählt genauso wie alles andere.</p>
-    </div>
+    <p class="date" id="today-date"></p>
+    <h1 id="greeting">Hallo.<br>Heute zählt jeder kleine Sieg.</h1>
+    <p class="lead">Du musst heute nicht alles schaffen. Nur das Nächste.</p>
   </div>
 
   <div class="card checkin" id="checkin">
     <h2>Wie viel Kraft hast du gerade?</h2>
     <p class="muted">Ehrlich ist hier genau richtig. Danach richten sich deine Aufgaben.</p>
-    <div class="energy-row" role="group" aria-label="Energie heute">
-      <button class="btn energy" data-energy="1"><span class="emoji-dot" style="background:#C4B5FD"></span>Fast keine</button>
-      <button class="btn energy" data-energy="2"><span class="emoji-dot" style="background:#A7F3D0"></span>Ein bisschen</button>
-      <button class="btn energy" data-energy="3"><span class="emoji-dot" style="background:#FDE68A"></span>Geht ganz gut</button>
+    <div class="energy-row" role="group" aria-label="Kraft heute">
+      <button class="btn energy" data-energy="1"><span class="e-dot e1"></span>Fast keine</button>
+      <button class="btn energy" data-energy="2"><span class="e-dot e2"></span>Ein bisschen</button>
+      <button class="btn energy" data-energy="3"><span class="e-dot e3"></span>Geht ganz gut</button>
     </div>
   </div>
 
   <div class="grid-2">
-    <section class="card white tasks-card" aria-labelledby="h-tasks">
+    <section class="card tasks-card" aria-labelledby="h-tasks">
       <div class="row-between">
         <h2 id="h-tasks">Heute</h2>
-        <span class="mono" id="task-count"></span>
+        <span class="num" id="task-count"></span>
       </div>
       <p class="muted" id="energy-note"></p>
-      <div class="bar"><div class="bar-fill" id="day-bar"></div></div>
+      <div class="bar" id="day-progress"><div class="bar-fill" id="day-bar"></div></div>
       <ul class="task-list" id="task-list"></ul>
-      <div class="task-actions">
+
+      <div class="own-nudge">
+        <p><strong>Was würde dir heute guttun?</strong> Eigene Aufgaben zählen genauso. Du kennst dich am besten.</p>
+        <button class="btn primary-btn" id="add-task">Eigene Aufgabe</button>
+      </div>
+
+      <div class="row-gap">
         <button class="btn dashed" id="more-task">Noch eine kleine Sache</button>
-        <button class="btn dashed" id="add-task">Eigene Aufgabe</button>
         <button class="btn ghost" id="change-energy">Kraft neu einschätzen</button>
       </div>
+
+      <details class="later" id="later">
+        <summary>Größere Schritte für bessere Tage</summary>
+        <p class="muted small">Für Tage mit etwas mehr Kraft. Nimm dir höchstens einen davon dazu.</p>
+        <ul class="later-list" id="later-list"></ul>
+      </details>
     </section>
 
-    <section class="card accent why-card" aria-labelledby="h-why">
-      <span class="chip mono">WARUM DAS HILFT</span>
-      <h2 id="h-why">Erst machen, dann kommt die Kraft</h2>
-      <p id="why-text">Bei Depression wartet man oft auf Motivation, die nicht kommt. Forschung zur Verhaltensaktivierung zeigt, dass es meist andersherum läuft: Eine winzige Handlung kommt zuerst, das bessere Gefühl danach.</p>
-      <a class="btn dark-btn" href="#verstehen">Mehr verstehen</a>
-    </section>
+    <aside class="side-col">
+      <section class="card soft-green" aria-labelledby="h-why">
+        <h2 id="h-why">Erst machen, dann kommt die Kraft</h2>
+        <p>Bei Depression kommt die Motivation oft nicht von allein. Eine winzige Handlung zuerst, das bessere Gefühl danach. Darauf beruht die Verhaltensaktivierung, eine gut untersuchte Methode.</p>
+        <a class="btn primary-btn" href="#verstehen">Mehr verstehen</a>
+      </section>
+
+      <section class="card" aria-labelledby="h-note">
+        <h2 id="h-note">Ein paar Worte für heute</h2>
+        <p class="muted small" id="diary-prompt-mini"></p>
+        <a class="btn" href="#tagebuch">Ins Tagebuch schreiben</a>
+      </section>
+    </aside>
   </div>
 
-  <div class="card dark week-card">
-      <span class="label mono">DIESE WOCHE</span>
-      <div class="big-row"><span class="big" id="days-count">0</span><span class="big-sub">Tage mit einem kleinen Sieg</span></div>
-      <div class="week-dots" id="week-dots"></div>
-      <p class="small" id="week-note">Kein Tag geht verloren. Jeder Tag mit einem Haken zählt, egal wann.</p>
-    </div>
+  <div class="card soft-violet week-card">
+    <h2 class="h-small">Diese Woche</h2>
+    <div class="big-row"><span class="big num" id="days-count">0</span><span class="big-sub">Tage mit einem kleinen Sieg</span></div>
+    <div class="week-dots" id="week-dots"></div>
+    <p class="small" id="week-note"></p>
+  </div>
 
+  <div class="card" id="install-card" hidden>
+    <h2 class="h-small">Ambra auf den Startbildschirm</h2>
+    <p class="small">Dann ist Ambra mit einem Tipp da, direkt neben deinen anderen Apps.</p>
+    <div class="row-gap">
+      <a class="btn primary-btn" href="#mehr">So geht es</a>
+      <button class="btn ghost" id="install-dismiss">Nicht jetzt</button>
+    </div>
+  </div>
 </section>
 
-<!-- WOCHE -->
 <section id="tab-woche" class="tab" data-name="woche" hidden>
   <div class="section-head">
-    <h1>Wochenziele</h1>
-    <p class="lead">Drei kleine Ziele für die Woche. Es ist egal, an welchen Tagen du sie schaffst. Montag fängt alles freundlich neu an.</p>
+    <h1>Woche und Verlauf</h1>
+    <p class="lead">Wochenziele fangen jeden Montag freundlich neu an. Es ist egal, an welchen Tagen du sie schaffst.</p>
   </div>
-  <div class="card lavender">
-    <div class="row-between"><h2>Diese Woche</h2><span class="mono" id="kw"></span></div>
+  <div class="card">
+    <div class="row-between"><h2>Wochenziele</h2><span class="num muted" id="kw"></span></div>
     <div id="week-goals"></div>
-    <p class="hand bonus-note" id="week-bonus"></p>
+    <p class="bonus-note" id="week-bonus"></p>
     <button class="btn dashed" id="add-goal">Eigenes Wochenziel</button>
+  </div>
+  <div class="card">
+    <h2>Deine Kraft in den letzten 4 Wochen</h2>
+    <p class="muted small">Ein schlechter Tag fühlt sich oft an wie immer. Hier siehst du, dass es auch andere gab.</p>
+    <div class="cal-head" aria-hidden="true"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+    <div class="cal" id="cal"></div>
+    <ul class="legend">
+      <li><span class="e-dot e1"></span>Fast keine</li>
+      <li><span class="e-dot e2"></span>Ein bisschen</li>
+      <li><span class="e-dot e3"></span>Geht ganz gut</li>
+      <li><span class="win-mark" aria-hidden="true"></span>Mindestens ein Haken</li>
+    </ul>
+    <p class="small" id="cal-summary"></p>
   </div>
 </section>
 
-<!-- BELOHNUNGEN -->
+<section id="tab-tagebuch" class="tab" data-name="tagebuch" hidden>
+  <div class="section-head">
+    <h1>Tagebuch</h1>
+    <p class="lead">Jeden Tag eine neue Seite. Ein Wort reicht. Alles bleibt nur auf deinem Gerät.</p>
+  </div>
+  <div class="card">
+    <h2 id="diary-date"></h2>
+    <label for="diary-text" class="diary-q" id="diary-prompt"></label>
+    <textarea id="diary-text" class="field" rows="6" maxlength="4000" placeholder="Heute …"></textarea>
+    <div class="row-between">
+      <button class="btn ghost" id="diary-other">Andere Frage</button>
+      <span class="small muted" id="diary-saved" aria-live="polite"></span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Frühere Tage</h2>
+    <div id="diary-list" class="diary-list"></div>
+  </div>
+</section>
+
 <section id="tab-belohnungen" class="tab" data-name="belohnungen" hidden>
   <div class="section-head">
     <h1>Belohnungen</h1>
-    <p class="lead">Punkte sammeln und einlösen. Am schönsten ist es, wenn ihr die Belohnungen zusammen festlegt, zum Beispiel mit deinem Partner oder einer Freundin.</p>
+    <p class="lead">Punkte sammeln und einlösen. Am schönsten ist es, wenn ihr die Belohnungen zusammen festlegt.</p>
   </div>
   <div class="next-wrap">
     <span id="next-label"></span>
-    <div class="bar yellow"><div class="bar-fill" id="next-bar"></div></div>
+    <div class="bar"><div class="bar-fill violet" id="next-bar"></div></div>
   </div>
   <div class="reward-grid" id="reward-grid"></div>
   <button class="btn dashed" id="add-reward">Eigene Belohnung</button>
 
-  <section class="card dark album" aria-labelledby="h-album">
-    <div class="row-between"><h2 id="h-album">Sticker-Album</h2><span class="mono" id="sticker-count"></span></div>
+  <section class="card" aria-labelledby="h-album">
+    <div class="row-between"><h2 id="h-album">Sticker-Album</h2><span class="num muted" id="sticker-count"></span></div>
     <div class="stickers" id="stickers"></div>
   </section>
 </section>
 
-<!-- VERSTEHEN -->
 <section id="tab-verstehen" class="tab" data-name="verstehen" hidden>
   <div class="section-head">
     <h1>Verstehen, was gerade passiert</h1>
-    <p class="lead">Kurze Erklärungen in einfacher Sprache. Für dich, und gern auch für Menschen, die dich unterstützen wollen.</p>
+    <p class="lead">Kurze Erklärungen in einfacher Sprache, mit Quellen. Für dich und für Menschen, die dich unterstützen.</p>
   </div>
   <div class="learn-list" id="learn-list"></div>
   <p class="disclaimer">Ambra ersetzt keine Therapie und keine ärztliche Behandlung. Wenn es dir seit mehr als zwei Wochen fast jeden Tag schlecht geht, sprich mit deiner Hausarztpraxis oder einer Psychotherapeutin. In Deutschland vermittelt die 116117 Termine.</p>
 </section>
 
-<!-- REDEN -->
+<section id="tab-mehr" class="tab" data-name="mehr" hidden>
+  <div class="section-head">
+    <h1>Mehr</h1>
+  </div>
+  <div class="more-grid">
+    <a class="card more-link" href="#verstehen"><h2 class="h-small">Verstehen</h2><p class="small muted">Was bei Depression passiert, und was hilft.</p></a>
+    <a class="card more-link" href="#reden"><h2 class="h-small">Reden</h2><p class="small muted">Mit einer KI reden, mit einem passenden Einstiegstext.</p></a>
+    <a class="card more-link" href="#teilen"><h2 class="h-small">Mit einem Menschen teilen</h2><p class="small muted">Ein Link für deinen Partner oder eine Freundin.</p></a>
+  </div>
+
+  <section class="card" aria-labelledby="h-install">
+    <h2 id="h-install">Ambra als App</h2>
+    <p class="small">Du kannst Ambra wie eine App auf deinen Startbildschirm legen. Ohne App Store, ohne Anmeldung.</p>
+    <button class="btn primary-btn" id="install-btn" hidden>Jetzt installieren</button>
+    <p class="small" id="install-ios" hidden><strong>iPhone:</strong> In Safari unten auf das Teilen-Symbol tippen, dann auf „Zum Home-Bildschirm“.</p>
+    <p class="small" id="install-android" hidden><strong>Android:</strong> Im Chrome-Menü oben rechts auf „App installieren“ oder „Zum Startbildschirm hinzufügen“ tippen.</p>
+    <p class="small muted" id="install-done" hidden>Ambra ist schon als App installiert.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-backup">
+    <h2 id="h-backup">Sicherung</h2>
+    <p class="small">Deine Daten liegen nur auf diesem Gerät. Speichere ab und zu eine Sicherung, zum Beispiel bevor du das Handy wechselst. Die Datei enthält auch dein Tagebuch, bewahre sie also gut auf.</p>
+    <div class="row-gap">
+      <button class="btn" id="export-btn">Sicherung herunterladen</button>
+      <label class="btn" for="import-file">Sicherung laden</label>
+      <input type="file" id="import-file" accept="application/json,.json" class="sr-only">
+    </div>
+  </section>
+</section>
+
 <section id="tab-reden" class="tab" data-name="reden" hidden>
   <div class="section-head">
     <h1>Reden</h1>
     <p class="lead">Ein eigener Gesprächsbereich in Ambra ist noch in Arbeit. Bis dahin kannst du mit einer KI deiner Wahl reden. Mit dem Text unten weiß sie, wie sie dir zuhören soll.</p>
   </div>
   <div class="card">
-    <span class="wip">IN BEARBEITUNG</span>
     <h2>So geht es</h2>
+    <p class="pill-warm">Noch in Bearbeitung</p>
     <ol class="steps">
       <li>Kopiere den Text unten.</li>
       <li>Öffne Claude oder ChatGPT und füge ihn als erste Nachricht ein.</li>
       <li>Schreib darunter, wie es dir heute geht. Ein Satz reicht.</li>
     </ol>
-    <button class="btn dark-btn" id="copy-prompt">Text kopieren</button>
+    <button class="btn primary-btn" id="copy-prompt">Text kopieren</button>
     <div class="prompt-box" id="prompt-text" tabindex="0" aria-label="Text für die KI">Ich möchte mit dir auf Deutsch über depressive Gefühle sprechen. Was mir besonders zu schaffen macht, ist eine innere Leere und das Gefühl, auf der Stelle zu treten. Manchmal weiß ich selbst nicht genau, was mir fehlt oder was mir helfen würde. Dann möchte ich trotzdem mit dir reden können, auch wenn ich nur einen Satz schreibe.
 
 Wie du mir zuhören sollst
@@ -189,7 +276,7 @@ Wenn ich Kontakte möchte, frag nach meinem aktuellen Aufenthaltsort, sofern du 
 Wenn ich andeute, dass ich mir etwas antun könnte oder gerade nicht sicher bin, frag ruhig und direkt, ob ich im Moment daran denke, mir das Leben zu nehmen, und ob unmittelbare Gefahr besteht. Bei unmittelbarer Gefahr sag mir sofort, dass ich den örtlichen Notruf oder eine Notaufnahme kontaktieren und, wenn möglich, eine Person in meiner Nähe dazuholen soll. Warte dafür nicht auf die Antwort auf eine Ortsfrage. Mach klar, dass du selbst keine Hilfe rufen oder meine Sicherheit überwachen kannst.
 
 Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, was heute los ist, antworte direkt darauf. Wenn dort noch nichts steht, stell mir eine einzige kurze Frage mit Antwortmöglichkeiten. Ich möchte das Gespräch beginnen können, ohne zuerst meine ganze Geschichte erzählen zu müssen.</div>
-    <div class="ai-links">
+    <div class="row-gap">
       <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Claude öffnen</a>
       <a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT öffnen</a>
     </div>
@@ -197,43 +284,93 @@ Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, w
   </div>
 </section>
 
+<section id="tab-teilen" class="tab" data-name="teilen" hidden>
+  <div class="section-head">
+    <h1>Mit einem Menschen teilen</h1>
+    <p class="lead">Dein Partner oder eine Freundin bekommt einen Link. Dort steht nur, was du heute und diese Woche geschafft hast, und die Person kann dir ein Herz schicken.</p>
+  </div>
+  <div class="card" id="share-off">
+    <h2>Was geteilt wird</h2>
+    <ul class="plain-list">
+      <li>Deine erledigten Aufgaben von heute</li>
+      <li>Wie viele Tage diese Woche einen kleinen Sieg hatten</li>
+      <li>Deine Wochenziele</li>
+    </ul>
+    <p class="small muted">Nicht geteilt werden deine Kraft-Angabe, dein Tagebuch und deine Punkte.</p>
+    <label for="share-name" class="field-label">Wie soll dein Name im Link stehen?</label>
+    <input id="share-name" class="field" maxlength="30" placeholder="zum Beispiel Lena">
+    <button class="btn primary-btn" id="share-create">Link erstellen</button>
+  </div>
+  <div class="card" id="share-on" hidden>
+    <h2>Dein Link</h2>
+    <p class="small">Schick ihn nur an Menschen, denen du vertraust. Was dort steht, aktualisiert sich, sobald du etwas abhakst.</p>
+    <div class="share-url" id="share-url"></div>
+    <div class="row-gap">
+      <button class="btn primary-btn" id="share-copy">Link kopieren</button>
+      <button class="btn" id="share-send" hidden>Link senden</button>
+    </div>
+    <h2 class="h-small">Herzen für dich</h2>
+    <div id="hearts" class="hearts"></div>
+    <button class="btn ghost" id="share-stop">Teilen beenden und Link löschen</button>
+  </div>
+</section>
+
+<section id="tab-freund" class="tab" data-name="freund" hidden>
+  <div class="section-head">
+    <h1 id="friend-title">Kleine Siege</h1>
+    <p class="lead" id="friend-lead"></p>
+  </div>
+  <div class="card" id="friend-card">
+    <h2 class="h-small">Heute geschafft</h2>
+    <ul class="plain-list" id="friend-today"></ul>
+    <h2 class="h-small">Diese Woche</h2>
+    <p id="friend-week"></p>
+    <div id="friend-goals"></div>
+    <p class="small muted" id="friend-updated"></p>
+  </div>
+  <div class="card" id="friend-heart">
+    <h2 class="h-small">Ein Herz schicken</h2>
+    <label for="heart-msg" class="field-label">Kurze Nachricht dazu, wenn du magst</label>
+    <input id="heart-msg" class="field" maxlength="140" placeholder="Stolz auf dich.">
+    <button class="btn primary-btn" id="heart-send">Herz schicken</button>
+    <p class="small muted">Kleine Schritte feiern hilft mehr als Ratschläge. Wie du gut unterstützen kannst, steht bei <a href="#verstehen">Verstehen</a>.</p>
+  </div>
+</section>
+
 </main>
 
-<footer class="foot">
+<footer class="foot" id="app-footer">
   <button class="help-link" id="help-open">Mir geht es gerade sehr schlecht</button>
-  <p class="hand">gebaut mit Liebe, für schwere Tage</p>
+  <p class="foot-note">gebaut mit Liebe, für schwere Tage</p>
 </footer>
 </div>
 
-<!-- Bottom nav fürs Handy -->
-<nav class="bottom-nav" aria-label="Menü">
+<nav class="bottom-nav" aria-label="Menü" id="bottom-nav">
   <a href="#heute" data-tab="heute">Heute</a>
   <a href="#woche" data-tab="woche">Woche</a>
+  <a href="#tagebuch" data-tab="tagebuch">Tagebuch</a>
   <a href="#belohnungen" data-tab="belohnungen">Punkte</a>
-  <a href="#verstehen" data-tab="verstehen">Verstehen</a>
-  <a href="#reden" data-tab="reden">Reden</a>
+  <a href="#mehr" data-tab="mehr">Mehr</a>
 </nav>
 
-<!-- Krisenhilfe -->
 <dialog id="help-dialog" class="dialog">
   <h2>Du bist nicht allein.</h2>
   <p>Wenn du gerade daran denkst, dir etwas anzutun, oder nicht mehr weiterweißt, ruf bitte jetzt an. Es ist kostenlos und rund um die Uhr erreichbar.</p>
   <a class="btn call" href="tel:08001110111">Telefonseelsorge 0800 111 0 111</a>
   <a class="btn call alt" href="tel:08001110222">Telefonseelsorge 0800 111 0 222</a>
-  <a class="btn call red" href="tel:112">Notruf 112 bei akuter Gefahr</a>
+  <a class="btn call danger" href="tel:112">Notruf 112 bei akuter Gefahr</a>
   <p class="small">In Italien: Telefono Amico 02 2327 2327. In ganz Europa erreichst du den Notruf über die 112.</p>
   <p class="small">Wenn du kannst, schreib oder ruf auch jemanden an, dem du vertraust.</p>
   <button class="btn ghost" id="help-close">Schließen</button>
 </dialog>
 
-<!-- Eingabe-Dialog -->
 <dialog id="form-dialog" class="dialog">
   <form method="dialog" id="form-inner">
     <h2 id="form-title"></h2>
     <div id="form-fields"></div>
     <div class="dialog-actions">
-      <button class="btn ghost" value="cancel" type="submit">Abbrechen</button>
-      <button class="btn dark-btn" value="ok" type="submit" id="form-ok">Speichern</button>
+      <button class="btn ghost" value="cancel" type="submit" formnovalidate>Abbrechen</button>
+      <button class="btn primary-btn" value="ok" type="submit" id="form-ok">Speichern</button>
     </div>
   </form>
 </dialog>

@@ -102,10 +102,93 @@ async function handleChat(request, env) {
   return json({ reply, crisis });
 }
 
+// ---------- Teilen mit einer vertrauten Person ----------
+// Jeder geteilte Link ist ein eigenes Durable Object. Gespeichert wird nur die kleine
+// Zusammenfassung, die die Person selbst schickt (was geschafft wurde), plus Herzen.
+
+const MAX_SUMMARY = 4000;
+const randomId = (len) => {
+  const abc = "abcdefghijkmnpqrstuvwxyz23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(len));
+  return Array.from(bytes, (b) => abc[b % abc.length]).join("");
+};
+
+export class ShareBox {
+  constructor(state) { this.storage = state.storage; }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    const op = url.searchParams.get("op");
+    const data = (await this.storage.get("data")) || null;
+
+    if (op === "create") {
+      const { key } = await request.json();
+      await this.storage.put("data", { key, summary: null, hearts: [], created: Date.now() });
+      return json({ ok: true });
+    }
+    if (!data) return json({ error: "Diesen Link gibt es nicht mehr." }, 404);
+
+    if (op === "update" || op === "delete") {
+      if (request.headers.get("x-share-key") !== data.key) return json({ error: "Nicht erlaubt." }, 403);
+      if (op === "delete") { await this.storage.deleteAll(); return json({ ok: true }); }
+      const text = await request.text();
+      if (text.length > MAX_SUMMARY) return json({ error: "Zu groß." }, 413);
+      let summary; try { summary = JSON.parse(text); } catch { return json({ error: "Ungültig." }, 400); }
+      data.summary = { ...summary, updatedAt: Date.now() };
+      await this.storage.put("data", data);
+      return json({ ok: true });
+    }
+    if (op === "heart") {
+      let body = {}; try { body = await request.json(); } catch {}
+      const msg = typeof body.msg === "string" ? body.msg.trim().slice(0, 140) : "";
+      data.hearts.push({ at: Date.now(), msg });
+      data.hearts = data.hearts.slice(-50);
+      await this.storage.put("data", data);
+      return json({ ok: true });
+    }
+    // lesen
+    return json({ summary: data.summary, hearts: data.hearts.slice(-20) });
+  }
+}
+
+async function handleShare(request, env, url) {
+  if (!env.SHARES) return json({ error: "Teilen ist noch nicht eingerichtet." }, 503);
+  if (env.SHARE_LIMITER) {
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    const { success } = await env.SHARE_LIMITER.limit({ key: ip });
+    if (!success) return json({ error: "Zu viele Anfragen. Bitte kurz warten." }, 429);
+  }
+  const parts = url.pathname.split("/").filter(Boolean); // api, share, id?, heart?
+  const id = parts[2];
+  if (!id) {
+    if (request.method !== "POST") return json({ error: "Nur POST." }, 405);
+    const newId = randomId(10), key = randomId(24);
+    const stub = env.SHARES.get(env.SHARES.idFromName(newId));
+    await stub.fetch("https://share/?op=create", { method: "POST", body: JSON.stringify({ key }) });
+    return json({ id: newId, key });
+  }
+  if (!/^[a-z0-9]{10}$/.test(id)) return json({ error: "Ungültiger Link." }, 400);
+  const stub = env.SHARES.get(env.SHARES.idFromName(id));
+  const fwd = (op, init = {}) => stub.fetch(`https://share/?op=${op}`, init);
+  if (parts[3] === "heart" && request.method === "POST") {
+    return fwd("heart", { method: "POST", body: await request.text() });
+  }
+  if (request.method === "GET") return fwd("read");
+  const key = request.headers.get("x-share-key") || "";
+  if (request.method === "PUT") return fwd("update", { method: "PUT", headers: { "x-share-key": key }, body: await request.text() });
+  if (request.method === "DELETE") return fwd("delete", { method: "DELETE", headers: { "x-share-key": key } });
+  return json({ error: "Nicht unterstützt." }, 405);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/chat") return handleChat(request, env);
+    if (url.pathname === "/api/share" || url.pathname.startsWith("/api/share/")) {
+      const origin = request.headers.get("origin");
+      if (request.method !== "GET" && origin && new URL(origin).host !== url.host) return json({ error: "Nicht erlaubt." }, 403);
+      return handleShare(request, env, url);
+    }
     return env.ASSETS.fetch(request);
   },
 };
