@@ -8,7 +8,7 @@
   const POOL = [
     { id: "zaehne", name: "Zähne putzen", hint: "Zählt voll. Wirklich.", tag: "Körper", pts: 10, level: 1 },
     { id: "aufsetzen", name: "Aufsetzen, Füße auf den Boden", hint: "Nur sitzen. Aufstehen ist nicht nötig.", tag: "Morgen", pts: 10, level: 1 },
-    { id: "wasser", name: "Ein Glas Wasser trinken", hint: "Stell es dir ans Bett.", tag: "Körper", pts: 10, level: 1 },
+    { id: "wasser", name: "Ein Glas Wasser trinken", hint: "Stell es dir ans Bett.", tag: "Essen", pts: 10, level: 1 },
     { id: "licht", name: "Vorhang auf, Licht rein", hint: "Helles Licht am Morgen tut vielen gut.", tag: "Licht", pts: 10, level: 1, outside: true },
     { id: "fenster", name: "Fenster auf, drei tiefe Atemzüge", hint: "Frische Luft, zehn Sekunden.", tag: "Licht", pts: 10, level: 1, outside: true },
     { id: "lied", name: "Ein Lied hören, das du magst", hint: "Etwas, das früher gutgetan hat.", tag: "Freude", pts: 10, level: 1, fun: true },
@@ -21,7 +21,7 @@
     { id: "aufstehen", name: "Aus dem Bett aufstehen", hint: "Oft der schwerste Schritt des Tages.", tag: "Morgen", pts: 15, level: 2 },
     { id: "duschen", name: "Duschen", hint: "Oder nur Gesicht und Hände. Beides zählt.", tag: "Körper", pts: 15, level: 2 },
     { id: "kleidung", name: "Frische Kleidung anziehen", hint: "Bequem ist völlig okay.", tag: "Körper", pts: 10, level: 2 },
-    { id: "essen", name: "Etwas Kleines essen", hint: "Ein Brot, eine Banane, egal was.", tag: "Körper", pts: 10, level: 2 },
+    { id: "essen", name: "Etwas essen", hint: "Ein Brot, eine Banane, egal was.", tag: "Essen", pts: 10, level: 2 },
     { id: "balkon", name: "Fünf Minuten ans Fenster oder raus", hint: "Einfach nur schauen.", tag: "Licht", pts: 15, level: 2, outside: true },
     { id: "nachricht", name: "Einer Person kurz schreiben", hint: "„Hey, denk an dich“ reicht.", tag: "Kontakt", pts: 15, level: 2, contact: true },
     { id: "flaeche", name: "Zwei Minuten eine Fläche aufräumen", hint: "Nur der Nachttisch. Dann Schluss.", tag: "Zuhause", pts: 10, level: 2 },
@@ -33,7 +33,7 @@
     { id: "spass", name: "Etwas, das dir früher Spaß gemacht hat", hint: "Fünf Minuten. Spaß muss es noch nicht machen.", tag: "Freude", pts: 20, level: 3, fun: true },
     { id: "aufschieben", name: "Fünf Minuten an einer aufgeschobenen Sache", hint: "Danach darfst du ehrlich aufhören.", tag: "Mut", pts: 20, level: 3 },
     { id: "anrufen", name: "Jemanden anrufen", hint: "Auch zwei Minuten sind ein Anruf.", tag: "Kontakt", pts: 20, level: 3, contact: true },
-    { id: "mahlzeit", name: "Eine richtige Mahlzeit", hint: "Gern auch bestellt.", tag: "Körper", pts: 15, level: 3 },
+    { id: "mahlzeit", name: "Eine richtige Mahlzeit", hint: "Gern auch bestellt.", tag: "Essen", pts: 15, level: 3 },
     { id: "schlafzeit", name: "Zur gleichen Zeit ins Bett wie gestern", hint: "Ein fester Rhythmus hilft vielen.", tag: "Abend", pts: 15, level: 3 },
     { id: "yoga", name: "Zehn Minuten Yoga oder Dehnen", hint: "Ein Video reicht.", tag: "Bewegung", pts: 20, level: 3 },
   ];
@@ -43,7 +43,7 @@
     { id: "l-einkauf", name: "Einkaufen gehen", tag: "Alltag", pts: 30 },
     { id: "l-waesche", name: "Eine Ladung Wäsche waschen", tag: "Zuhause", pts: 30 },
     { id: "l-bett", name: "Das Bett frisch beziehen", tag: "Zuhause", pts: 30 },
-    { id: "l-kochen", name: "Etwas Einfaches kochen", tag: "Körper", pts: 30 },
+    { id: "l-kochen", name: "Etwas Einfaches kochen", tag: "Essen", pts: 30 },
     { id: "l-sport", name: "30 Minuten Bewegung, die dir gefällt", tag: "Bewegung", pts: 40, outside: true },
     { id: "l-treffen", name: "Eine Person treffen", tag: "Kontakt", pts: 40, contact: true },
     { id: "l-zimmer", name: "Ein Zimmer aufräumen", tag: "Zuhause", pts: 40 },
@@ -54,10 +54,11 @@
     { id: "l-hobby", name: "Eine Stunde für ein altes Hobby", tag: "Freude", pts: 40, fun: true },
   ];
 
-  const START_SETS = { 1: ["zaehne"], 2: ["aufstehen", "zaehne"], 3: ["aufstehen", "zaehne", "spaziergang"] };
-  const COUNT = { 1: 1, 2: 4, 3: 5 };
+  // Grundaufgaben kommen jeden Tag, egal bei welcher Kraft
+  const CORE = ["aufstehen", "zaehne", "wasser", "essen"];
+  const EXTRA = { 1: 0, 2: 2, 3: 3 };
   const ENERGY_NOTE = {
-    1: "Heute nur eine einzige, kleine Sache. Mehr musst du nicht.",
+    1: "Das sind deine Grundaufgaben. Heute reicht eine einzige davon.",
     2: "Ein paar kleine Schritte. Wenn es zu viel wird, hörst du einfach auf.",
     3: "Heute geht etwas mehr. Schön. Übertreib es trotzdem nicht.",
   };
@@ -89,6 +90,8 @@
     { id: "big", label: "Großer<br>Schritt", shape: "s-circle", bg: "s4", hint: "Einen größeren Schritt", test: (s) => s.flags.big },
     { id: "goal", label: "Erstes<br>Wochenziel", shape: "s-round", bg: "s4", hint: "1 Wochenziel", test: (s) => s.flags.goal },
     { id: "talk", label: "Darüber<br>geredet", shape: "s-blob", bg: "s5", hint: "Text unter Reden kopieren", test: (s) => s.flags.talk },
+    { id: "me", label: "Über<br>mich", shape: "s-round", bg: "s4", hint: "3 Fragen beantworten", test: (s) => s.flags.profile },
+    { id: "move", label: "In Be-<br>wegung", shape: "s-blob", bg: "s2", hint: "Bewegung der Woche", test: (s) => s.flags.sport },
     { id: "d7", label: "7 Tage<br>mit Sieg", shape: "s-circle", bg: "s1", hint: "7 Tage insgesamt", test: (s) => countWinDays(s) >= 7 },
     { id: "t50", label: "50<br>Haken", shape: "s-round", bg: "s2", hint: "50 Aufgaben", test: (s) => s.totalDone >= 50 },
     { id: "d30", label: "30 Tage<br>mit Sieg", shape: "s-blob", bg: "s3", hint: "30 Tage insgesamt", test: (s) => countWinDays(s) >= 30 },
@@ -121,6 +124,26 @@
     ts: ["Telefonseelsorge", "https://www.telefonseelsorge.de/"],
     kv: ["116117, Terminservice der Kassenärztlichen Vereinigungen", "https://www.116117.de/"],
   };
+  SRC.smiles = ["Jacka u. a. (2017): SMILES-Studie zu Ernährung bei Depression, BMC Medicine", "https://pubmed.ncbi.nlm.nih.gov/28137247/"];
+  SRC.einsam = ["Mann u. a. (2022): Einsamkeit und neue psychische Probleme, Meta-Analyse", "https://pubmed.ncbi.nlm.nih.gov/35583561/"];
+  const WHY = {
+    Licht: { t: "Warum Licht?", b: "Eine Auswertung von 11 Studien fand, dass Lichttherapie mit heller Lampe Depressionen als Ergänzung zur Behandlung lindern kann. Tageslicht am Fenster ist schwächer und so nicht untersucht, aber ein guter, kleiner Anfang.", src: "licht" },
+    Bewegung: { t: "Warum Bewegung?", b: "Eine große Auswertung von 218 Studien fand, dass Bewegung Depressionen lindern kann, besonders Gehen, Joggen, Yoga und Krafttraining. Auch wenig zählt.", src: "sport" },
+    Kontakt: { t: "Warum Kontakt?", b: "Studien zeigen, dass Menschen, die sich oft einsam fühlen, häufiger eine Depression entwickeln. Kontakt zu anderen schützt. Eine kurze Nachricht ist schon Kontakt.", src: "einsam" },
+    Essen: { t: "Warum Essen und Trinken?", b: "Regelmäßig essen und trinken gibt dem Körper Energie und dem Tag Struktur. In einer kleinen Studie half eine Ernährung mit viel Gemüse, Obst, Vollkorn und Nüssen zusätzlich gegen depressive Beschwerden.", src: "smiles" },
+    Abend: { t: "Warum ein fester Rhythmus?", b: "Die Patientenleitlinie Depression empfiehlt eine feste Tagesstruktur. Gleiche Zeiten für Schlafen und Aufstehen geben Halt, wenn sonst vieles wackelt.", src: "nvl" },
+    Morgen: { t: "Warum der Start in den Tag?", b: "Aufstehen und den Tag beginnen sind kleine Aktivitäten im Sinne der Verhaltensaktivierung. Diese Methode hat in Studien ähnlich gut abgeschnitten wie kognitive Verhaltenstherapie.", src: "ba" },
+    Hilfe: { t: "Warum Hilfe holen?", b: "Depressionen sind gut behandelbar. Psychotherapie, Medikamente oder beides helfen vielen. Die Hausarztpraxis und die 116117 sind gute erste Schritte.", src: "kv" },
+    _: { t: "Warum das helfen kann", b: "Kleine Aktivitäten, die guttun, Sinn ergeben oder einfach erledigt werden wollen, sind der Kern der Verhaltensaktivierung. Die Methode hat in Studien ähnlich gut abgeschnitten wie kognitive Verhaltenstherapie. Ob eine einzelne Aufgabe heute hilft, kann niemand versprechen, aber jede ist ein Versuch.", src: "ba" },
+  };
+  function showWhy(tag) {
+    const w = WHY[tag] || WHY._; const src = SRC[w.src];
+    $("#why-title").textContent = w.t; $("#why-text").textContent = w.b;
+    $("#why-src").innerHTML = src ? `Quelle: <a href="${src[1]}" target="_blank" rel="noopener">${esc(src[0])}</a>` : "";
+    $("#why-dialog").showModal();
+  }
+  const bulbSvg = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="bulb" d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.6.4.9 1 .9 1.7V17h5.8v-1c0-.7.3-1.3.9-1.7A6.5 6.5 0 0 0 12 2.5z"/><path class="base" d="M9.2 18.2h5.6v1.3a1.5 1.5 0 0 1-1.5 1.5h-2.6a1.5 1.5 0 0 1-1.5-1.5z"/></svg>';
+
   const LEARN = [
     { t: "Was ist eine Depression?", s: "Mehr als traurig sein.", src: ["nvl", "dda"],
       b: ["Eine Depression ist eine ernsthafte Erkrankung, keine Schwäche und keine Laune. Typisch sind gedrückte Stimmung, wenig Antrieb und das Gefühl, dass kaum noch etwas Freude macht. Oft kommen Schlafprobleme, Erschöpfung und Konzentrationsprobleme dazu.",
@@ -164,6 +187,7 @@
     s.rewards ??= DEFAULT_REWARDS.map((r) => ({ ...r }));
     s.rewards.forEach((r) => { if (!/^s\d$/.test(r.bg || "")) r.bg = "s5"; });
     s.customGoals ??= []; s.customDaily ??= []; s.week ??= null; s.diary ??= {}; s.share ??= null; s.ui ??= {};
+    s.profile ??= {}; s.sport ??= null;
     s.hidden ??= []; s.again ??= { 1: [], 2: [], 3: [] }; s.seenRewards ??= []; s.dismissedSuggest ??= [];
     s.goalTemplates ??= [...DEFAULT_GOALS, ...s.customGoals].map((g) => ({ ...g }));
     return s;
@@ -206,8 +230,8 @@
   const heartSvg = '<span class="heart-icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5c-.4 0-.8-.1-1.1-.4C7.3 17.2 3 13.6 3 9.4 3 6.6 5.1 4.5 7.7 4.5c1.7 0 3.2.9 4.3 2.3 1.1-1.4 2.6-2.3 4.3-2.3 2.6 0 4.7 2.1 4.7 4.9 0 4.2-4.3 7.8-7.9 10.7-.3.3-.7.4-1.1.4z"/><ellipse class="shine" cx="8" cy="8.6" rx="1.6" ry="1.1" transform="rotate(-30 8 8.6)"/></svg></span>';
 
   // ---------- Navigation ----------
-  const TABS = ["heute", "woche", "tagebuch", "belohnungen", "verstehen", "mehr", "reden", "teilen"];
-  const NAV_PARENT = { reden: "mehr", teilen: "mehr", verstehen: "mehr" };
+  const TABS = ["heute", "woche", "tagebuch", "belohnungen", "verstehen", "mehr", "reden", "teilen", "ueber", "koerper"];
+  const NAV_PARENT = { reden: "mehr", teilen: "mehr", verstehen: "mehr", ueber: "mehr", koerper: "mehr" };
   function route() {
     const h = location.hash.slice(1);
     if (h.startsWith("freund/")) return showFriend(h.split("/")[1]);
@@ -216,13 +240,15 @@
     document.querySelectorAll(".tab").forEach((t) => (t.hidden = t.dataset.name !== name));
     document.querySelectorAll("[data-tab]").forEach((a) => {
       const inBottom = !!a.closest(".bottom-nav");
-      const on = a.dataset.tab === name || (inBottom && a.dataset.tab === NAV_PARENT[name]) || (!inBottom && name !== "verstehen" && a.dataset.tab === NAV_PARENT[name]);
+      const on = a.dataset.tab === name || (inBottom && a.dataset.tab === NAV_PARENT[name]) || (!inBottom && !["verstehen", "koerper"].includes(name) && a.dataset.tab === NAV_PARENT[name]);
       a.classList.toggle("active", on);
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     if (name === "tagebuch") renderDiary();
     if (name === "teilen") renderShare();
     if (name === "mehr") renderInstall();
+    if (name === "ueber") renderProfile();
+    if (name === "koerper") { renderSport(); renderRecipes(); }
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
@@ -232,15 +258,18 @@
 
   function buildTasks(energy) {
     const hidden = new Set(S.hidden);
-    const favs = (S.again[energy] || []).filter((f) => !hidden.has(f.id));
-    const base = [...favs.slice(0, energy === 1 ? 1 : 2), ...START_SETS[energy].map((id) => POOL.find((p) => p.id === id))]
-      .filter((p, i, a) => p && !hidden.has(p.id) && a.findIndex((x) => x.id === p.id) === i).slice(0, COUNT[energy]);
-    const custom = S.customDaily.filter((c) => !base.some((b) => b.id === c.id)).map((c) => ({ ...c }));
-    const rest = shuffle(POOL.filter((p) => p.level <= energy && !hidden.has(p.id) && !base.some((b) => b.id === p.id)));
-    const picked = [...base];
-    for (const p of rest) { if (picked.length >= COUNT[energy]) break; if (!picked.some((x) => x.tag === p.tag)) picked.push(p); }
-    for (const p of rest) { if (picked.length >= COUNT[energy]) break; if (!picked.includes(p)) picked.push(p); }
-    return [...picked, ...custom].map((p) => ({ ...p, done: false }));
+    const core = CORE.filter((id) => !hidden.has(id)).map((id) => POOL.find((p) => p.id === id));
+    const favs = (S.again[energy] || []).filter((f) => !hidden.has(f.id) && !CORE.includes(f.id));
+    const personal = energy >= 2 ? shuffle(personalTasks()).slice(0, 1) : [];
+    const picked = [...core];
+    const extras = [];
+    const pushX = (p) => { if (p && extras.length < EXTRA[energy] && !picked.some((x) => x.id === p.id) && !extras.some((x) => x.id === p.id)) extras.push(p); };
+    favs.slice(0, 2).forEach(pushX); personal.forEach(pushX);
+    const rest = shuffle(POOL.filter((p) => p.level <= energy && !hidden.has(p.id) && !CORE.includes(p.id)));
+    for (const p of rest) { if (!extras.some((x) => x.tag === p.tag)) pushX(p); }
+    rest.forEach(pushX);
+    const custom = S.customDaily.filter((c) => !hidden.has(c.id)).map((c) => ({ ...c }));
+    return [...picked, ...extras, ...custom].map((p) => ({ ...p, done: false }));
   }
 
   function setEnergy(level) {
@@ -248,8 +277,7 @@
     if (d && d.tasks) {
       const kept = d.tasks.filter((t) => t.done || t.custom || t.big || t.goalId || t.fromDiary);
       const fresh = buildTasks(level).filter((t) => !t.custom && !kept.some((k) => k.id === t.id));
-      const wanted = Math.max(COUNT[level] - kept.filter((t) => !t.custom && !t.big && !t.goalId && !t.fromDiary).length, 1);
-      d.tasks = [...kept, ...fresh.slice(0, wanted)];
+      d.tasks = [...kept, ...fresh];
       d.energy = level;
     } else {
       S.days[dayKey()] = { energy: level, tasks: buildTasks(level) };
@@ -269,6 +297,7 @@
       if (t.contact) { S.flags.contact = true; bumpGoal("g-kontakt"); }
       if (t.fun) bumpGoal("g-spass");
       if (t.goalId) bumpGoal(t.goalId);
+      if (t.sportId) { ensureSport(); const it = S.sport.items.find((x) => x.id === t.sportId); if (it && !it.done) { it.done = true; S.flags.sport = true; } }
       toast(PRAISE[Math.floor(Math.random() * PRAISE.length)] + ` +${t.pts}`);
     } else {
       addPoints(-t.pts); S.totalDone = Math.max(0, S.totalDone - 1);
@@ -341,7 +370,8 @@
     $("#today-date").textContent = now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
     const h = now.getHours();
     const hello = h < 5 ? "Hallo, Nachteule." : h < 11 ? "Guten Morgen." : h < 18 ? "Hallo." : "Guten Abend.";
-    $("#greeting").innerHTML = `${hello}<br>Heute zählt jeder kleine Sieg.`;
+    const nm = (S.profile.name || "").trim();
+    $("#greeting").innerHTML = `${nm ? esc(hello.replace(".", ", " + nm + ".")) : hello}<br>Heute zählt jeder kleine Sieg.`;
     $("#diary-prompt-mini").textContent = promptFor(dayKey());
     renderSuggest();
 
@@ -357,13 +387,13 @@
 
     const again = new Set((S.again[d.energy] || []).map((f) => f.id));
     $("#low-mode").hidden = d.energy !== 1;
-    $("#task-list").innerHTML = d.tasks.map((t) => `
-      <li class="task-wrap"><button class="task ${t.done ? "done" : ""}" data-task="${esc(t.id)}" aria-pressed="${t.done}">
+    const row = (t) => `
+      <li class="task-wrap"><div class="task-row"><button class="task ${t.done ? "done" : ""}" data-task="${esc(t.id)}" aria-pressed="${t.done}">
         <span class="box">${t.done ? checkSvg : ""}</span>
         <span class="txt"><span class="name">${esc(t.name)}</span>${t.hint ? `<span class="hint">${esc(t.hint)}</span>` : ""}</span>
         <span class="tag">${esc(t.tag)}</span>
         <span class="pts">+${t.pts}</span>
-      </button>
+      </button>${t.here ? "" : `<button class="why-btn" data-why="${esc(t.tag)}" aria-label="Warum hilft das?">${bulbSvg}</button>`}</div>
       ${t.here ? "" : t.done
         ? `<div class="task-more"><button class="link-btn ${again.has(t.id) ? "on" : ""}" data-again="${esc(t.id)}" aria-pressed="${again.has(t.id)}">${again.has(t.id) ? "Kommt an ähnlichen Tagen wieder" : "Würde ich wieder machen"}</button></div>`
         : openNope === t.id
@@ -373,7 +403,12 @@
               <button class="btn ghost" data-hide="${esc(t.id)}">Nicht mehr vorschlagen</button>
             </div>`
           : `<div class="task-more"><button class="link-btn" data-nope="${esc(t.id)}">Passt gerade nicht</button></div>`}
-      </li>`).join("");
+      </li>`;
+    const open = d.tasks.filter((t) => !t.done), doneT = d.tasks.filter((t) => t.done);
+    $("#task-list").innerHTML = open.length ? open.map(row).join("") : '<li class="muted">Alles für heute erledigt. Mehr musst du nicht tun.</li>';
+    $("#done-box").hidden = !doneT.length;
+    $("#done-summary").textContent = `Erledigt für heute (${doneT.length})`;
+    $("#done-list").innerHTML = doneT.map(row).join("");
 
     $("#later-list").innerHTML = LATER.map((l) => {
       const taken = d.tasks.some((t) => t.id === l.id);
@@ -436,6 +471,171 @@
     const t = diarySuggestions().find((x) => x.id === id); if (!t || !today()) return;
     const { why, ...task } = t; today().tasks.push({ ...task, done: false });
     save(); renderToday(); renderSuggest(); toast("Dazugenommen. Eine Idee, die von dir kommt.");
+  }
+
+  // ---------- Über mich ----------
+  const JOYS = ["Musik", "Lesen", "Serien und Filme", "Malen oder Zeichnen", "Kochen oder Backen", "Natur", "Spiele", "Tiere", "Schreiben", "Fotografieren", "Handarbeit", "Freunde treffen"];
+  const SPORTS = ["Spazieren", "Laufen", "Yoga", "Krafttraining", "Radfahren", "Schwimmen", "Tanzen", "Boxen", "Dehnen zu Hause", "Mannschaftssport"];
+  const QUESTIONS = [
+    { id: "name", type: "text", label: "Wie soll Ambra dich nennen?", ph: "Dein Name oder Spitzname" },
+    { id: "joys", type: "multi", label: "Was hat dir früher Freude gemacht?", help: "Auch wenn es gerade keinen Spaß macht.", opts: JOYS },
+    { id: "joysOther", type: "text", label: "Noch etwas anderes, das dir Freude macht?", ph: "zum Beispiel Gitarre spielen" },
+    { id: "people", type: "text", label: "Wer ist dir wichtig?", help: "Namen mit Komma trennen. Ambra schlägt dann vor, ihnen zu schreiben.", ph: "zum Beispiel Mama, Lena, Tom" },
+    { id: "sports", type: "multi", label: "Welche Bewegung magst du, oder könntest du dir vorstellen?", opts: SPORTS },
+    { id: "diet", type: "single", label: "Wie isst du?", opts: ["Alles", "Pescetarisch", "Vegetarisch", "Vegan"] },
+    { id: "foodLikes", type: "text", label: "Was isst du gern?", ph: "zum Beispiel Pasta, Suppen, Obst" },
+    { id: "foodNo", type: "text", label: "Was magst du nicht oder verträgst du nicht?", help: "Rezepte mit diesen Zutaten blendet Ambra aus.", ph: "zum Beispiel Bohnen, Nüsse" },
+    { id: "cookTime", type: "single", label: "Wie viel Zeit hast du meistens zum Kochen?", opts: ["Kaum, lieber ohne Kochen", "Etwa 15 Minuten", "Gern auch länger"] },
+    { id: "bestTime", type: "single", label: "Wann am Tag hast du meistens am meisten Kraft?", opts: ["Morgens", "Mittags", "Abends", "Ganz unterschiedlich"] },
+    { id: "helps", type: "text", label: "Was hilft dir, wenn es schwer ist?", ph: "zum Beispiel Musik, eine Dusche, mit jemandem reden" },
+    { id: "drains", type: "text", label: "Was kostet dich gerade besonders viel Kraft?", ph: "zum Beispiel Uni, Aufstehen, Einkaufen" },
+    { id: "rewardIdeas", type: "text", label: "Was wäre eine schöne Belohnung für dich?", help: "Ambra macht daraus Vorschläge für deine Belohnungen.", ph: "zum Beispiel ein Kinoabend, neue Socken, ein Bad" },
+    { id: "about", type: "area", label: "Über mich", help: "Alles, was du Ambra sonst noch über dich erzählen möchtest.", ph: "Ich bin …" },
+  ];
+  const answered = () => QUESTIONS.filter((q) => { const v = S.profile[q.id]; return Array.isArray(v) ? v.length : (v || "").trim(); }).length;
+  function renderProfile() {
+    $("#profile-form").innerHTML = QUESTIONS.map((q) => {
+      const v = S.profile[q.id];
+      const help = q.help ? `<span class="help">${esc(q.help)}</span>` : "";
+      if (q.type === "multi" || q.type === "single") {
+        const kind = q.type === "multi" ? "checkbox" : "radio";
+        return `<fieldset class="q"><legend>${esc(q.label)}</legend>${help}<div class="opt-grid">${q.opts.map((o) => {
+          const on = q.type === "multi" ? (v || []).includes(o) : v === o;
+          return `<label class="opt"><input type="${kind}" name="${q.id}" value="${esc(o)}" ${on ? "checked" : ""}> ${esc(o)}</label>`; }).join("")}</div></fieldset>`;
+      }
+      const field = q.type === "area"
+        ? `<textarea id="q-${q.id}" name="${q.id}" class="field" rows="5" maxlength="2000" placeholder="${esc(q.ph || "")}">${esc(v || "")}</textarea>`
+        : `<input id="q-${q.id}" name="${q.id}" class="field" maxlength="200" placeholder="${esc(q.ph || "")}" value="${esc(v || "")}">`;
+      return `<div class="q"><label for="q-${q.id}">${esc(q.label)}</label>${help}${field}</div>`;
+    }).join("") + '<p class="small muted">Wird automatisch gespeichert.</p>';
+    renderProfileProgress();
+  }
+  function renderProfileProgress() {
+    const n = answered();
+    $("#profile-progress").textContent = `${n} von ${QUESTIONS.length} beantwortet`;
+    setBar($("#profile-bar"), n / QUESTIONS.length);
+  }
+  function onProfileInput(e) {
+    const el = e.target; const q = QUESTIONS.find((x) => x.id === el.name); if (!q) return;
+    if (q.type === "multi") S.profile[q.id] = [...document.querySelectorAll(`input[name="${q.id}"]:checked`)].map((x) => x.value);
+    else S.profile[q.id] = el.value;
+    const first = !S.flags.profile && answered() >= 3;
+    if (first) { S.flags.profile = true; addPoints(20); checkStickers(); toast("Danke, dass du Ambra etwas über dich erzählst. +20"); $("#points").textContent = S.points; }
+    persist(); renderProfileProgress();
+  }
+  function renderProfileNudge() {
+    const last = S.ui.profileNudge ? fromKey(S.ui.profileNudge) : null;
+    const days = last ? (fromKey(dayKey()) - last) / 86400000 : 99;
+    $("#profile-nudge").hidden = answered() >= 8 || days < 3;
+  }
+  const list = (v) => (v || "").split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean);
+  const JOY_TASKS = {
+    "Musik": "Ein Lied hören, das du liebst", "Lesen": "Fünf Seiten lesen", "Serien und Filme": "Eine Folge deiner Lieblingsserie schauen",
+    "Malen oder Zeichnen": "Zehn Minuten malen oder kritzeln", "Kochen oder Backen": "Etwas Kleines backen oder kochen", "Natur": "Fünf Minuten ins Grüne",
+    "Spiele": "Eine Runde deines Lieblingsspiels", "Tiere": "Zeit mit einem Tier verbringen", "Schreiben": "Ein paar Sätze nur für dich schreiben",
+    "Fotografieren": "Ein schönes Foto machen", "Handarbeit": "Zehn Minuten Handarbeit", "Freunde treffen": "Eine Freundin oder einen Freund fragen, ob ihr euch seht",
+  };
+  function personalTasks() {
+    const P = S.profile, out = [];
+    list(P.people).slice(0, 5).forEach((n) => out.push({ id: "pp-" + n.toLowerCase(), name: `${n} kurz schreiben`, hint: "Jemand, der dir wichtig ist.", tag: "Kontakt", contact: true, pts: 15, level: 1 }));
+    (P.joys || []).forEach((j) => JOY_TASKS[j] && out.push({ id: "pj-" + j.toLowerCase().replace(/\W+/g, "-"), name: JOY_TASKS[j], hint: "Hat dir früher Freude gemacht.", tag: "Freude", fun: true, pts: 15, level: 1 }));
+    list(P.joysOther).slice(0, 3).forEach((j) => out.push({ id: "po-" + j.toLowerCase().replace(/\W+/g, "-"), name: `Zehn Minuten: ${j}`, hint: "Von dir selbst genannt.", tag: "Freude", fun: true, pts: 15, level: 1 }));
+    list(P.helps).slice(0, 3).forEach((h) => out.push({ id: "ph-" + h.toLowerCase().replace(/\W+/g, "-"), name: h.charAt(0).toUpperCase() + h.slice(1), hint: "Das hilft dir, hast du gesagt.", tag: "Für dich", pts: 15, level: 1 }));
+    return out.filter((t) => !S.hidden.includes(t.id));
+  }
+
+  // ---------- Bewegung & Essen ----------
+  const SPORT_PLANS = {
+    "Spazieren": [["Zehn Minuten spazieren", "Fünf Minuten vor die Tür"], ["Ein Spaziergang zu einem Ort, den du magst", "Einmal um den Block"]],
+    "Laufen": [["15 Minuten locker laufen", "Fünf Minuten zügig gehen"], ["Laufen und Gehen im Wechsel, 20 Minuten", "Zehn Minuten gehen"]],
+    "Yoga": [["Zehn Minuten Yoga mit einem Video", "Drei Yoga-Haltungen im Bett"], ["20 Minuten sanftes Yoga", "Fünf Minuten Atmen und Dehnen"]],
+    "Krafttraining": [["15 Minuten Krafttraining zu Hause", "Zehn Kniebeugen"], ["Ganzkörper-Training, 20 Minuten", "Fünf Liegestütze an der Wand"]],
+    "Radfahren": [["20 Minuten Rad fahren", "Zehn Minuten Rad fahren"], ["Mit dem Rad zu einem Ziel fahren", "Das Rad aufpumpen, vielleicht fährst du morgen"]],
+    "Schwimmen": [["30 Minuten schwimmen", "Die Badetasche packen"], ["Ins Schwimmbad oder an den See", "Eine warme Dusche nehmen"]],
+    "Tanzen": [["Zu drei Liedern tanzen", "Zu einem Lied bewegen"], ["15 Minuten tanzen, wie du willst", "Ein Lied laut hören und mitwippen"]],
+    "Boxen": [["15 Minuten Schattenboxen", "Drei Runden à eine Minute"], ["Ein Boxtraining besuchen", "Fünf Minuten Seilspringen oder Schattenboxen"]],
+    "Dehnen zu Hause": [["Zehn Minuten dehnen", "Eine Minute strecken"], ["Dehnen am Abend, 15 Minuten", "Drei Dehnübungen im Bett"]],
+    "Mannschaftssport": [["Bei einem Training mitmachen", "Jemanden fragen, ob ihr zusammen spielt"], ["Ein Spiel mit Freunden", "Zehn Minuten mit einem Ball draußen"]],
+  };
+  function ensureSport() {
+    const wk = weekKey();
+    const prefs = (S.profile.sports || []).filter((x) => SPORT_PLANS[x]);
+    const sig = prefs.join("|");
+    if (S.sport && S.sport.key === wk && (S.sport.sig === sig || S.sport.items.some((x) => x.done))) return;
+    const pool = (prefs.length ? prefs : ["Spazieren", "Dehnen zu Hause", "Yoga"]);
+    const items = [];
+    for (let i = 0; i < 3; i++) {
+      const sp = pool[i % pool.length]; const [full, short] = SPORT_PLANS[sp][Math.floor(i / pool.length) % 2];
+      items.push({ id: `sp-${i}`, sport: sp, name: full, short, done: false });
+    }
+    S.sport = { key: wk, sig, items }; persist();
+  }
+  function renderSport() {
+    ensureSport();
+    const n = S.sport.items.filter((x) => x.done).length;
+    $("#sport-count").textContent = `${n}/3`;
+    $("#sport-list").innerHTML = S.sport.items.map((it) => `<li class="sport-item ${it.done ? "done" : ""}">
+      <strong>${esc(it.name)}</strong><span class="small muted">Kürzere Variante: ${esc(it.short)}</span>
+      <div class="row-gap">${it.done ? '<span class="small">Geschafft. Stark.</span><button class="link-btn" data-sport-undo="' + it.id + '">Zurück</button>' : `<button class="btn" data-sport-done="${it.id}">Geschafft</button><button class="btn" data-sport-today="${it.id}">Heute vornehmen</button>`}</div></li>`).join("");
+    $("#body-profile-hint").innerHTML = (S.profile.sports || []).length || S.profile.diet ? "" : 'Tipp: Unter <a href="#ueber">Über mich</a> kannst du angeben, welche Bewegung du magst und was du isst. Dann passen die Vorschläge besser.';
+    const done = n; $("#body-mini").textContent = `Bewegung diese Woche: ${done} von 3. Dazu einfache Rezepte, die zu dir passen.`;
+  }
+  function sportDone(id, val = true) {
+    ensureSport(); const it = S.sport.items.find((x) => x.id === id); if (!it || it.done === val) return;
+    it.done = val; addPoints(val ? 30 : -30);
+    if (val) { S.flags.sport = true; checkStickers(); toast("Bewegung geschafft. +30"); }
+    save(); renderAll();
+  }
+  function sportToToday(id) {
+    ensureSport(); const it = S.sport.items.find((x) => x.id === id); if (!it) return;
+    if (!today()) S.days[dayKey()] = { energy: 2, tasks: buildTasks(2) };
+    const tid = "s-" + id + "-" + weekKey();
+    if (today().tasks.some((t) => t.id === tid)) { toast("Steht schon bei Heute."); return; }
+    today().tasks.unshift({ id: tid, name: it.name, hint: `Kürzer geht auch: ${it.short}`, tag: "Bewegung", pts: 30, level: 2, sportId: id, done: false });
+    save(); renderAll(); location.hash = "#heute"; toast("Steht jetzt oben bei Heute.");
+  }
+  const RECIPES = [
+    { n: "Haferflocken mit Obst und Nüssen", diet: "vegan", time: 0, i: ["Haferflocken", "Pflanzendrink oder Milch", "1 Banane oder Beeren", "Ein paar Nüsse"], s: ["Haferflocken mit Pflanzendrink oder Milch übergießen.", "Obst klein schneiden und darauf geben.", "Nüsse darüber streuen."] },
+    { n: "Vollkornbrot mit Hummus und Gemüse", diet: "vegan", time: 0, i: ["Vollkornbrot", "Hummus", "Gurke", "Tomate"], s: ["Brot mit Hummus bestreichen.", "Gurke und Tomate in Scheiben darauf legen."] },
+    { n: "Joghurt mit Beeren und Walnüssen", diet: "veg", time: 0, i: ["Naturjoghurt", "Beeren, auch tiefgekühlt", "Walnüsse", "Etwas Honig"], s: ["Joghurt in eine Schale geben.", "Beeren und Walnüsse darüber, etwas Honig dazu."] },
+    { n: "Griechischer Salat mit Brot", diet: "veg", time: 15, i: ["Gurke", "Tomaten", "Rote Zwiebel", "Feta", "Oliven", "Olivenöl", "Brot"], s: ["Gemüse klein schneiden.", "Feta zerbröseln, Oliven dazu.", "Mit Olivenöl, Salz und Pfeffer anmachen, Brot dazu."] },
+    { n: "Rührei mit Spinat auf Vollkorntoast", diet: "veg", time: 15, i: ["2 Eier", "Eine Handvoll Spinat", "Vollkorntoast", "Salz, Pfeffer"], s: ["Spinat in der Pfanne kurz zusammenfallen lassen.", "Eier verquirlen, dazugeben und langsam stocken lassen.", "Auf dem Toast essen."] },
+    { n: "Pasta mit Tomaten, Spinat und Feta", diet: "veg", time: 15, i: ["Vollkornpasta", "Kirschtomaten", "Spinat", "Feta", "Knoblauch", "Olivenöl"], s: ["Pasta kochen.", "Tomaten und Knoblauch in Olivenöl anbraten, Spinat dazu.", "Mit der Pasta mischen und Feta darüber bröseln."] },
+    { n: "Linsen-Tomaten-Suppe", diet: "vegan", time: 30, i: ["Rote Linsen", "Dose Tomaten", "Zwiebel", "Karotte", "Gemüsebrühe", "Kreuzkümmel"], s: ["Zwiebel und Karotte klein schneiden und andünsten.", "Linsen, Tomaten und Brühe dazu, 20 Minuten köcheln.", "Würzen und nach Lust pürieren."] },
+    { n: "Tofu-Gemüse-Pfanne mit Reis", diet: "vegan", time: 30, i: ["Tofu", "Paprika", "Brokkoli", "Sojasoße", "Reis"], s: ["Reis kochen.", "Tofu würfeln und knusprig braten.", "Gemüse dazu, mit Sojasoße abschmecken."] },
+    { n: "Ofengemüse mit Kichererbsen und Joghurt-Dip", diet: "veg", time: 30, i: ["Kartoffeln oder Süßkartoffeln", "Paprika", "Zucchini", "Kichererbsen aus der Dose", "Joghurt", "Olivenöl"], s: ["Gemüse schneiden, mit Kichererbsen und Olivenöl aufs Blech.", "Bei 200 Grad etwa 25 Minuten backen.", "Joghurt mit Salz und Zitrone als Dip."] },
+    { n: "Thunfisch-Tomaten-Pasta", diet: "pesc", time: 15, i: ["Vollkornpasta", "Dose Thunfisch", "Dose Tomaten", "Knoblauch", "Oliven"], s: ["Pasta kochen.", "Tomaten mit Knoblauch kurz köcheln, Thunfisch und Oliven dazu.", "Mit der Pasta mischen."] },
+    { n: "Lachs aus dem Ofen mit Kartoffeln und Brokkoli", diet: "pesc", time: 30, i: ["Lachsfilet", "Kleine Kartoffeln", "Brokkoli", "Zitrone", "Olivenöl"], s: ["Kartoffeln halbieren, mit Olivenöl 15 Minuten bei 200 Grad backen.", "Lachs und Brokkoli dazu legen, weitere 12 Minuten.", "Mit Zitrone beträufeln."] },
+    { n: "Hähnchen-Gemüse-Pfanne mit Reis", diet: "meat", time: 30, i: ["Hähnchenbrust", "Paprika", "Zucchini", "Reis", "Paprikapulver"], s: ["Reis kochen.", "Hähnchen in Streifen braten.", "Gemüse dazu und würzen."] },
+  ];
+  const DIET_RANK = { vegan: 0, veg: 1, pesc: 2, meat: 3 };
+  const USER_RANK = { "Vegan": 0, "Vegetarisch": 1, "Pescetarisch": 2, "Alles": 3 };
+  function renderRecipes() {
+    const P = S.profile; const maxRank = USER_RANK[P.diet] ?? 3;
+    const no = list(P.foodNo).map((x) => x.toLowerCase());
+    const maxTime = P.cookTime === "Kaum, lieber ohne Kochen" ? 0 : P.cookTime === "Etwa 15 Minuten" ? 15 : 99;
+    const likes = list(P.foodLikes).map((x) => x.toLowerCase());
+    let rs = RECIPES.filter((r) => DIET_RANK[r.diet] <= maxRank && !no.some((x) => (r.n + " " + r.i.join(" ")).toLowerCase().includes(x)));
+    const fit = rs.filter((r) => r.time <= maxTime); if (fit.length >= 3) rs = fit;
+    const score = (r) => likes.filter((l) => (r.n + " " + r.i.join(" ")).toLowerCase().includes(l)).length;
+    rs = rs.slice().sort((a, b) => score(b) - score(a) || a.time - b.time).slice(0, 6);
+    const parts = [];
+    if (P.diet) parts.push(P.diet); if (no.length) parts.push(`ohne ${list(P.foodNo).join(", ")}`); if (P.cookTime) parts.push(P.cookTime);
+    $("#food-filter").textContent = parts.length ? `Passend zu dir: ${parts.join(", ")}.` : "Einfache, günstige Rezepte im Stil der Mittelmeerküche.";
+    $("#recipe-list").innerHTML = rs.length ? rs.map((r, i) => `<article class="recipe">
+      <h3>${esc(r.n)}</h3><span class="meta">${r.time === 0 ? "Ohne Kochen, etwa 5 Minuten" : `Etwa ${r.time} Minuten`}</span>
+      <details><summary>Zutaten und Schritte</summary><ul>${r.i.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><ol>${r.s.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></details>
+      <button class="btn" data-recipe="${esc(r.n)}">Heute vornehmen</button></article>`).join("") : '<p class="small muted">Mit deinen Angaben passt gerade kein Rezept. Ändere unter Über mich, was du nicht magst.</p>';
+  }
+  function recipeToToday(name) {
+    if (!today()) S.days[dayKey()] = { energy: 2, tasks: buildTasks(2) };
+    const tid = "r-" + name.toLowerCase().replace(/\W+/g, "-");
+    if (today().tasks.some((t) => t.id === tid)) { toast("Steht schon bei Heute."); return; }
+    today().tasks.unshift({ id: tid, name: `Kochen: ${name}`, hint: "Das Rezept steht unter Bewegung und Essen.", tag: "Essen", pts: 30, level: 2, done: false });
+    save(); renderAll(); location.hash = "#heute"; toast("Steht jetzt oben bei Heute.");
+  }
+  function rewardSuggestions() {
+    return list(S.profile.rewardIdeas).filter((r) => !S.rewards.some((x) => x.name.toLowerCase() === r.toLowerCase())).slice(0, 3);
   }
 
   // ---------- Woche und Verlauf ----------
@@ -587,6 +787,13 @@
         <button class="btn ${ok ? "ready" : "locked"}" data-reward="${esc(r.id)}" ${ok ? "" : "disabled"}>${ok ? "Einlösen" : `Noch ${r.cost - S.points} Punkte`}</button>
       </article>`;
     }).join("");
+  }
+  function renderRewardIdeas() {
+    const ideas = rewardSuggestions();
+    const box = $("#reward-ideas");
+    if (!box) return;
+    box.hidden = !ideas.length;
+    box.innerHTML = ideas.length ? `<h2 class="h-small">Aus „Über mich“</h2><div class="row-gap">${ideas.map((r) => `<button class="btn" data-reward-idea="${esc(r)}">${esc(r)} hinzufügen</button>`).join("")}</div>` : "";
   }
   function redeem(id) {
     const r = S.rewards.find((x) => x.id === id); if (!r || S.points < r.cost) return;
@@ -886,6 +1093,12 @@
     const eg = e.target.closest("[data-edit-goal]"); if (eg) return editGoal(eg.dataset.editGoal);
     const dg = e.target.closest("[data-del-goal]"); if (dg) return deleteGoal(dg.dataset.delGoal);
     if (e.target.closest("[data-open-company]")) return openCompany();
+    const wy = e.target.closest("[data-why]"); if (wy) return showWhy(wy.dataset.why);
+    const sd = e.target.closest("[data-sport-done]"); if (sd) return sportDone(sd.dataset.sportDone, true);
+    const su = e.target.closest("[data-sport-undo]"); if (su) return sportDone(su.dataset.sportUndo, false);
+    const st = e.target.closest("[data-sport-today]"); if (st) return sportToToday(st.dataset.sportToday);
+    const rc = e.target.closest("[data-recipe]"); if (rc) return recipeToToday(rc.dataset.recipe);
+    const ri = e.target.closest("[data-reward-idea]"); if (ri) { S.rewards.push({ id: "pr-" + Date.now(), name: ri.dataset.rewardIdea, desc: "Deine eigene Idee.", cost: 150, bg: "s2" }); S.rewards.sort((a, b) => a.cost - b.cost); save(); renderRewards(); renderRewardIdeas(); return toast("Hinzugefügt für 150 Punkte."); }
     if (e.target.closest("[data-open-help]")) return $("#help-dialog").showModal();
     const cc = e.target.closest("[data-company]"); if (cc) { $("#company-text").value = COMPANY_TEXTS[+cc.dataset.company]; return updateWa(); }
     const c = e.target.closest("[data-fill]");
@@ -939,6 +1152,10 @@
   $("#import-file").addEventListener("change", (e) => e.target.files[0] && importData(e.target.files[0]));
   $("#help-open").onclick = () => $("#help-dialog").showModal();
   $("#just-here").onclick = justHere;
+  $("#why-close").onclick = () => $("#why-dialog").close();
+  $("#profile-form").addEventListener("input", onProfileInput);
+  $("#profile-form").addEventListener("change", onProfileInput);
+  $("#profile-later").onclick = () => { S.ui.profileNudge = dayKey(); persist(); renderProfileNudge(); };
   document.querySelectorAll('input[name="talk-goal"]').forEach((r) => r.addEventListener("change", renderPrompt));
   $("#company-text").addEventListener("input", updateWa);
   $("#company-close").onclick = () => $("#company-dialog").close();
@@ -949,7 +1166,7 @@
   // ---------- Start ----------
   function renderAll() {
     $("#points").textContent = S.points;
-    renderToday(); renderWeekCard(); renderWeek(); renderRewards(); renderStickers(); renderInstall();
+    renderToday(); renderWeekCard(); renderWeek(); renderRewards(); renderRewardIdeas(); renderStickers(); renderInstall(); renderProfileNudge(); renderSport();
   }
   if (!location.hash.startsWith("#freund/") && S.ui.lastVisit !== dayKey()) {
     S.ui.visits = (S.ui.visits || 0) + 1; S.ui.lastVisit = dayKey(); persist();

@@ -281,3 +281,36 @@ textarea.field{resize:vertical; line-height:1.6}
 .heart-btn-icon path{fill:var(--on-dark)}
 .gift-tag{font-size:13px; color:var(--ink-soft); font-weight:600}
 .goal-btns{flex-wrap:wrap}
+
+/* Runde 4 */
+.task .why{flex:none; width:44px; height:44px; margin:-8px -6px -8px 0; border-radius:50%; display:flex; align-items:center; justify-content:center; background:transparent; border:none; cursor:pointer}
+.task .why:hover{background:var(--primary-soft)}
+.task .why svg path{fill:var(--secondary)} .task .why svg .glow{fill:var(--e3)}
+.task-row{display:flex; align-items:center; gap:4px}
+.task-row .task{flex:1; min-width:0}
+.why-btn{flex:none; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--card); border:1px solid var(--line); cursor:pointer; transition:background-color .2s ease-out}
+.why-btn:hover{background:var(--warm-soft)}
+.why-btn .bulb{fill:var(--e3)} .why-btn .base{fill:var(--secondary)}
+.done-box{border-top:1px solid var(--line); padding-top:8px}
+.done-box summary{cursor:pointer; font-weight:600; color:var(--accent); min-height:44px; display:flex; align-items:center}
+.done-box .task{padding:10px 12px}
+.done-box .task .hint,.done-box .task .tag{display:none}
+.why-box summary{cursor:pointer; font-weight:600; color:var(--ink-soft); min-height:44px; display:flex; align-items:center}
+.why-box p{margin-top:8px}
+.profile-form{gap:22px}
+.q{display:flex; flex-direction:column; gap:8px; border:none; margin:0; padding:0}
+.q legend,.q > label:first-child{font-weight:600; font-size:17px; padding:0; margin-bottom:4px}
+.q .help{font-size:14px; color:var(--muted)}
+.opt-grid{display:flex; flex-wrap:wrap; gap:8px}
+.opt{display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border:1px solid var(--line); border-radius:999px; cursor:pointer; min-height:44px; font-weight:600; font-size:15px; color:var(--ink-soft)}
+.opt:has(input:checked){background:var(--primary-soft); border-color:var(--secondary); color:var(--ink)}
+.opt input{accent-color:var(--primary)}
+.recipe-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr)); gap:14px; align-items:start}
+.recipe{border:1px solid var(--line); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:8px; background:var(--card-tint)}
+.recipe h3{font-size:18px}
+.recipe .meta{font-size:14px; color:var(--muted)}
+.recipe ul,.recipe ol{margin:0; padding-left:20px; font-size:15px; display:flex; flex-direction:column; gap:4px}
+.recipe details summary{cursor:pointer; font-weight:600; color:var(--ink-soft); min-height:40px; display:flex; align-items:center}
+.sport-item{display:flex; flex-direction:column; gap:8px; padding:12px 14px; border:1px solid var(--line); border-radius:14px}
+.sport-item.done{background:var(--accent-soft); border-color:transparent}
+.sport-item .row-gap .btn{min-height:44px; padding:6px 14px; font-size:15px}

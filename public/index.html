@@ -29,6 +29,7 @@
     <a href="#woche" data-tab="woche">Woche</a>
     <a href="#tagebuch" data-tab="tagebuch">Tagebuch</a>
     <a href="#belohnungen" data-tab="belohnungen">Belohnungen</a>
+    <a href="#koerper" data-tab="koerper">Bewegung &amp; Essen</a>
     <a href="#verstehen" data-tab="verstehen">Verstehen</a>
     <a href="#mehr" data-tab="mehr">Mehr</a>
   </nav>
@@ -66,9 +67,13 @@
       <p class="muted" id="energy-note"></p>
       <div class="bar" id="day-progress"><div class="bar-fill" id="day-bar"></div></div>
       <ul class="task-list" id="task-list"></ul>
+      <details class="done-box" id="done-box" hidden>
+        <summary id="done-summary">Erledigt für heute</summary>
+        <ul class="task-list" id="done-list"></ul>
+      </details>
 
       <div class="low-mode" id="low-mode" hidden>
-        <p>Heute reicht eine einzige Sache. Oder auch gar keine. Dass du hier bist, zählt schon.</p>
+        <p>Heute reicht eine einzige Sache aus der Liste. Oder auch gar keine. Dass du hier bist, zählt schon.</p>
         <div class="row-gap">
           <button class="btn primary-btn" id="just-here">Heute nur kurz hier sein</button>
           <button class="btn" data-open-company>Jemanden um Gesellschaft bitten</button>
@@ -98,6 +103,21 @@
         <h2 id="h-why">Erst machen, dann kommt die Kraft</h2>
         <p>Bei Depression kommt die Motivation oft nicht von allein. Viele erleben, dass eine kleine Handlung leichter fällt als gedacht und manchmal etwas in Bewegung bringt. Ob eine bestimmte Aufgabe heute hilft, kann niemand versprechen. Die Idee stammt aus der Verhaltensaktivierung, die in Studien über mehrere Wochen untersucht wurde.</p>
         <a class="btn primary-btn" href="#verstehen">Mehr verstehen</a>
+      </section>
+
+      <section class="card soft-violet" id="profile-nudge" hidden aria-labelledby="h-pn">
+        <h2 id="h-pn">Erzähl Ambra etwas über dich</h2>
+        <p class="small">Ein paar Fragen zu dem, was dir guttut, welche Bewegung du magst und was du gern isst. Damit werden Aufgaben, Rezepte und Belohnungen persönlicher. Alles ist freiwillig und bleibt auf deinem Gerät.</p>
+        <div class="row-gap">
+          <a class="btn primary-btn" href="#ueber">Fragen ansehen</a>
+          <button class="btn ghost" id="profile-later">Später</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-body-mini">
+        <h2 id="h-body-mini">Bewegung &amp; Essen</h2>
+        <p class="small muted" id="body-mini"></p>
+        <a class="btn" href="#koerper">Ansehen</a>
       </section>
 
       <section class="card" id="diary-suggest" aria-labelledby="h-suggest" hidden>
@@ -186,6 +206,7 @@
     <span id="next-label"></span>
     <div class="bar"><div class="bar-fill violet" id="next-bar"></div></div>
   </div>
+  <div class="card soft-violet" id="reward-ideas" hidden></div>
   <div class="reward-grid" id="reward-grid"></div>
   <button class="btn dashed" id="add-reward">Eigene Belohnung</button>
 
@@ -204,11 +225,52 @@
   <p class="disclaimer">Ambra ersetzt keine Therapie und keine ärztliche Behandlung. Wenn es dir seit mehr als zwei Wochen fast jeden Tag schlecht geht, sprich mit deiner Hausarztpraxis oder einer Psychotherapeutin. In Deutschland vermittelt die 116117 Termine.</p>
 </section>
 
+<section id="tab-ueber" class="tab" data-name="ueber" hidden>
+  <div class="section-head">
+    <h1>Über mich</h1>
+    <p class="lead">Nichts davon musst du ausfüllen. Jede Antwort hilft Ambra, Aufgaben, Rezepte, Bewegung und Belohnungen besser an dich anzupassen. Du kannst jederzeit zurückkommen und etwas ändern. Alles bleibt auf deinem Gerät.</p>
+  </div>
+  <div class="card">
+    <div class="row-between"><h2>Dein Stand</h2><span class="num muted" id="profile-progress"></span></div>
+    <div class="bar"><div class="bar-fill violet" id="profile-bar"></div></div>
+  </div>
+  <form class="card profile-form" id="profile-form" autocomplete="off"></form>
+</section>
+
+<section id="tab-koerper" class="tab" data-name="koerper" hidden>
+  <div class="section-head">
+    <h1>Bewegung &amp; Essen</h1>
+    <p class="lead">Bewegung und Ernährung können die Stimmung beeinflussen. Hier gibt es kleine, machbare Vorschläge, ohne Leistungsdruck, ohne Diät und ohne Kalorienzählen.</p>
+  </div>
+  <p class="small" id="body-profile-hint"></p>
+  <section class="card" aria-labelledby="h-sport">
+    <div class="row-between"><h2 id="h-sport">Bewegung diese Woche</h2><span class="num muted" id="sport-count"></span></div>
+    <p class="small muted">Drei Vorschläge für diese Woche. Jeder zählt, egal wie lang. Wenn es heute nicht geht, nimm die kürzere Variante.</p>
+    <ul class="later-list" id="sport-list"></ul>
+    <details class="why-box">
+      <summary>Warum Bewegung?</summary>
+      <p class="small">Eine Auswertung von 218 Studien im BMJ (2024) fand, dass Bewegung Depressionen lindern kann. Gehen, Joggen, Yoga und Krafttraining schnitten besonders gut ab. <a href="https://www.bmj.com/content/384/bmj-2023-075847" target="_blank" rel="noopener">Quelle: Noetel u. a., BMJ 2024</a></p>
+    </details>
+  </section>
+  <section class="card" aria-labelledby="h-food">
+    <h2 id="h-food">Einfache Rezepte</h2>
+    <p class="small muted" id="food-filter"></p>
+    <div class="recipe-list" id="recipe-list"></div>
+    <details class="why-box">
+      <summary>Warum Essen?</summary>
+      <p class="small">In der SMILES-Studie (2017) bekamen Menschen mit Depression 12 Wochen lang Ernährungsberatung hin zu einer mediterranen Kost mit viel Gemüse, Obst, Vollkorn, Hülsenfrüchten, Nüssen und Fisch. Ihre Beschwerden besserten sich stärker als in der Vergleichsgruppe. Die Studie war klein, deshalb ist das ein Hinweis und kein Beweis. Es geht ums Essen, nicht ums Abnehmen. <a href="https://pubmed.ncbi.nlm.nih.gov/28137247/" target="_blank" rel="noopener">Quelle: Jacka u. a., BMC Medicine 2017</a></p>
+      <p class="small">Wenn Essen für dich gerade ein schwieriges Thema ist, sprich bitte mit deiner Ärztin oder deinem Arzt. Ambra gibt bewusst keine Mengen, Kalorien oder Gewichtsziele vor.</p>
+    </details>
+  </section>
+</section>
+
 <section id="tab-mehr" class="tab" data-name="mehr" hidden>
   <div class="section-head">
     <h1>Mehr</h1>
   </div>
   <div class="more-grid">
+    <a class="card more-link" href="#ueber"><h2 class="h-small">Über mich</h2><p class="small muted">Freiwillige Fragen, damit Ambra besser zu dir passt.</p></a>
+    <a class="card more-link" href="#koerper"><h2 class="h-small">Bewegung &amp; Essen</h2><p class="small muted">Bewegung für die Woche und einfache Rezepte.</p></a>
     <a class="card more-link" href="#verstehen"><h2 class="h-small">Verstehen</h2><p class="small muted">Was bei Depression passiert, und was hilft.</p></a>
     <a class="card more-link" href="#reden"><h2 class="h-small">Reden</h2><p class="small muted">Mit einer KI reden, mit einem passenden Einstiegstext.</p></a>
     <a class="card more-link" href="#teilen"><h2 class="h-small">Mit einem Menschen teilen</h2><p class="small muted">Ein Link für deinen Partner oder eine Freundin.</p></a>
@@ -417,6 +479,13 @@ Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, w
       <button class="btn primary-btn" value="ok" type="submit" id="form-ok">Speichern</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="why-dialog" class="dialog">
+  <h2 id="why-title">Warum das helfen kann</h2>
+  <p id="why-text"></p>
+  <p class="small" id="why-src"></p>
+  <div class="dialog-actions"><button class="btn primary-btn" id="why-close">Verstanden</button></div>
 </dialog>
 
 <dialog id="company-dialog" class="dialog">
