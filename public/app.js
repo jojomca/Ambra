@@ -286,14 +286,15 @@
     S.points = Math.max(0, S.points + n);
     const pill = $(".points-pill"); pill.classList.remove("bump"); void pill.offsetWidth; pill.classList.add("bump");
   }
+  const tage = (n) => `${n} ${n === 1 ? "Tag" : "Tage"}`;
   const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
   const setBar = (el, frac) => { el.style.transform = `scaleX(${Math.max(0, Math.min(1, frac))})`; };
   const checkSvg = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><polyline points="3,9.5 7.5,14 15,4.5" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const heartSvg = '<span class="heart-icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5c-.4 0-.8-.1-1.1-.4C7.3 17.2 3 13.6 3 9.4 3 6.6 5.1 4.5 7.7 4.5c1.7 0 3.2.9 4.3 2.3 1.1-1.4 2.6-2.3 4.3-2.3 2.6 0 4.7 2.1 4.7 4.9 0 4.2-4.3 7.8-7.9 10.7-.3.3-.7.4-1.1.4z"/><ellipse class="shine" cx="8" cy="8.6" rx="1.6" ry="1.1" transform="rotate(-30 8 8.6)"/></svg></span>';
 
   // ---------- Navigation ----------
-  const TABS = ["heute", "woche", "tagebuch", "belohnungen", "verstehen", "mehr", "reden", "teilen", "ueber", "koerper"];
-  const NAV_PARENT = { reden: "mehr", teilen: "mehr", verstehen: "mehr", ueber: "mehr", koerper: "mehr" };
+  const TABS = ["heute", "woche", "tagebuch", "belohnungen", "verstehen", "mehr", "reden", "teilen", "ueber", "koerper", "notfall", "bericht"];
+  const NAV_PARENT = { reden: "mehr", teilen: "mehr", verstehen: "mehr", ueber: "mehr", koerper: "mehr", notfall: "mehr", bericht: "mehr" };
   function route() {
     const h = location.hash.slice(1);
     if (h.startsWith("freund/")) return showFriend(h.split("/")[1]);
@@ -310,6 +311,10 @@
     if (name === "teilen") renderShare();
     if (name === "mehr") renderInstall();
     if (name === "ueber") renderProfile();
+    if (name === "notfall") renderKit();
+    if (name === "bericht") renderReport();
+    if (name === "verstehen") renderCourse();
+    if (name === "woche") renderInsights();
     if (name === "koerper") { renderSport(); renderRecipes(); }
     window.scrollTo(0, 0);
   }
@@ -437,7 +442,7 @@
     const nm = (S.profile.name || "").trim();
     $("#greeting").innerHTML = `${nm ? esc(hello.replace(".", ", " + nm + ".")) : hello}<br>Heute zählt jeder kleine Sieg.`;
     $("#diary-prompt-mini").textContent = promptFor(dayKey());
-    renderSuggest();
+    renderSuggest(); renderLetter();
 
     const d = today();
     $("#checkin").hidden = !!d;
@@ -445,12 +450,15 @@
     if (!d) return;
 
     $("#energy-note").textContent = ENERGY_NOTE[d.energy];
+    renderFeel(); renderRoutines(); loadTogether();
     const done = d.tasks.filter((t) => t.done).length;
     $("#task-count").textContent = `${done} geschafft`;
     setBar($("#day-bar"), d.tasks.length ? done / d.tasks.length : 0);
 
     const again = new Set((S.again[d.energy] || []).map((f) => f.id));
     $("#low-mode").hidden = d.energy !== 1;
+    // An Tagen mit fast keiner Kraft bleibt die Seite bewusst leer: nur Grundaufgaben und Hilfe.
+    ["#own-nudge", "#together", "#routines", "#later", "#more-task"].forEach((sel) => ($(sel).hidden = d.energy === 1));
     const row = (t) => `
       <li class="task-wrap"><div class="task-row"><button class="task ${t.done ? "done" : ""}" data-task="${esc(t.id)}" aria-pressed="${t.done}">
         <span class="box">${t.done ? checkSvg : ""}</span>
@@ -701,6 +709,205 @@
     return list(S.profile.rewardIdeas).filter((r) => !S.rewards.some((x) => x.name.toLowerCase() === r.toLowerCase())).slice(0, 3);
   }
 
+  // ---------- Gefühl benennen ----------
+  const FEELINGS = [
+    { g: "Wenig Energie, unangenehm", w: ["müde", "leer", "traurig", "erschöpft", "einsam"] },
+    { g: "Viel Energie, unangenehm", w: ["unruhig", "ängstlich", "gereizt", "überfordert"] },
+    { g: "Wenig Energie, angenehm", w: ["ruhig", "erleichtert", "geborgen", "zufrieden"] },
+    { g: "Viel Energie, angenehm", w: ["hoffnungsvoll", "froh", "motiviert", "dankbar"] },
+  ];
+  function renderFeel() {
+    const d = today(); if (!d) return;
+    $("#feel-summary").textContent = d.feeling ? `Gefühl gerade: ${d.feeling}` : "Magst du dein Gefühl benennen?";
+    $("#feel-grid").innerHTML = FEELINGS.map((f) => `<div class="feel-group"><span class="small muted">${esc(f.g)}</span><div class="chips">${f.w.map((w) => `<button type="button" class="chip-btn ${d.feeling === w ? "on" : ""}" data-feel="${w}" aria-pressed="${d.feeling === w}">${w}</button>`).join("")}</div></div>`).join("");
+  }
+  function setFeel(w) {
+    const d = today(); if (!d) return;
+    d.feeling = d.feeling === w ? null : w; save(); renderFeel();
+    $("#feel").open = false;
+    if (d.feeling) toast("Danke, dass du hingeschaut hast.");
+  }
+
+  // ---------- Was dir hilft (Muster) ----------
+  const GROUPS = [
+    { id: "out", name: "draußen oder am Licht", test: (t) => t.outside || t.tag === "Licht" },
+    { id: "move", name: "in Bewegung", test: (t) => t.tag === "Bewegung" },
+    { id: "contact", name: "mit jemandem in Kontakt", test: (t) => t.contact || t.tag === "Kontakt" },
+    { id: "fun", name: "etwas Schönes gemacht", test: (t) => t.fun || t.tag === "Freude" },
+  ];
+  function nextKey(k) { const d = fromKey(k); d.setDate(d.getDate() + 1); return dayKey(d); }
+  function insights() {
+    const keys = Object.keys(S.days).sort().slice(-60);
+    const out = [];
+    for (const g of GROUPS) {
+      const yes = [], no = [];
+      for (const k of keys) {
+        const nx = S.days[nextKey(k)]; if (!nx || !nx.energy) continue;
+        const did = (S.days[k].tasks || []).some((t) => t.done && g.test(t));
+        (did ? yes : no).push(nx.energy);
+      }
+      if (yes.length >= 3 && no.length >= 3) {
+        const a = yes.reduce((x, y) => x + y, 0) / yes.length, b = no.reduce((x, y) => x + y, 0) / no.length;
+        if (a - b >= 0.3) out.push({ g, a, b, n: yes.length });
+      }
+    }
+    return out.sort((x, y) => (y.a - y.b) - (x.a - x.b)).slice(0, 3);
+  }
+  function topFeelings(days = 28) {
+    const c = {}; const end = new Date();
+    for (let i = 0; i < days; i++) { const d = new Date(end); d.setDate(end.getDate() - i); const f = S.days[dayKey(d)]?.feeling; if (f) c[f] = (c[f] || 0) + 1; }
+    return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  }
+  function renderInsights() {
+    const ins = insights(); const feels = topFeelings();
+    const withEnergy = Object.values(S.days).filter((d) => d.energy).length;
+    let html = "";
+    if (ins.length) {
+      html += '<ul class="plain-list">' + ins.map((x) => `<li>An Tagen, an denen du ${x.g.name} warst, hattest du am nächsten Tag öfter mehr Kraft.</li>`).join("") + "</ul>";
+      html += '<p class="small muted">Das ist ein Muster aus deinen eigenen Angaben, kein Beweis. Aber es kann ein Hinweis sein, was dir guttut.</p>';
+    } else {
+      html += `<p class="small muted">${withEnergy < 10 ? `Sobald du an etwa zwei Wochen deine Kraft angegeben hast, zeigt Ambra dir hier, was dir guttut. Bisher: ${tage(withEnergy)}.` : "Noch zeigt sich kein deutliches Muster. Das ist völlig normal und kann sich mit der Zeit ändern."}</p>`;
+    }
+    if (feels.length) html += `<p class="small">Deine häufigsten Gefühle in den letzten vier Wochen: ${feels.map(([f, n]) => `${f} (${n}×)`).join(", ")}.</p>`;
+    $("#insights").innerHTML = html;
+  }
+
+  // ---------- Bescheid sagen ----------
+  function sendSignal() {
+    S.signal = dayKey(); save();
+    if (S.share) toast("Dein Mensch sieht es, sobald er deinen Link öffnet.");
+    openCompany("Heute ist ein schwerer Tag. Magst du dich kurz bei mir melden?");
+  }
+
+  // ---------- Gemeinsam anfangen ----------
+  let togetherLoaded = false, tdTimer = null;
+  async function loadTogether() {
+    if (togetherLoaded) return; togetherLoaded = true;
+    try { const r = await fetch("/api/together"); const d = await r.json(); if (d.count > 0) $("#together-text").textContent = `Gerade ${d.count === 1 ? "hat ein Mensch" : "haben " + d.count + " Menschen"} gemeinsam angefangen. Mach mit, fünf Minuten.`; } catch {}
+  }
+  async function startTogether() {
+    let count = 0;
+    try { const r = await fetch("/api/together", { method: "POST" }); count = (await r.json()).count || 0; } catch {}
+    $("#td-count").textContent = count > 1 ? `Du und ${count - 1} ${count - 1 === 1 ? "anderer Mensch" : "andere"} in den letzten zehn Minuten` : "Du fängst an. Andere kommen dazu.";
+    let left = 300; const show = () => ($("#td-timer").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`);
+    show(); clearInterval(tdTimer);
+    tdTimer = setInterval(() => { left--; show(); if (left <= 0) { clearInterval(tdTimer); $("#together-dialog").close(); toast("Fünf Minuten geschafft. Egal, wie weit du gekommen bist."); } }, 1000);
+    $("#together-dialog").showModal();
+  }
+
+  // ---------- Routinen ----------
+  const ROUTINES = [
+    { id: "morgen", name: "Sanfter Morgen", steps: ["licht", "wasser", "aufsetzen"], time: "08:30" },
+    { id: "abend", name: "Kleiner Abend", steps: ["gesicht", "zaehne", "schlafzeit"], time: "21:30" },
+    { id: "raus", name: "Kurz raus", steps: ["kleidung", "balkon", "wasser"], time: "14:00" },
+  ];
+  function renderRoutines() {
+    $("#routine-list").innerHTML = ROUTINES.map((r) => `<li class="later-item routine"><span><strong>${esc(r.name)}</strong><br><span class="small muted">${r.steps.map((id) => esc(POOL.find((p) => p.id === id).name)).join(", ")}</span></span>
+      <span class="row-gap"><button class="btn" data-routine="${r.id}">Heute übernehmen</button><button class="link-btn" data-routine-cal="${r.id}">Tägliche Erinnerung</button></span></li>`).join("");
+  }
+  function takeRoutine(id) {
+    const r = ROUTINES.find((x) => x.id === id); const d = today(); if (!r || !d) return;
+    let added = 0;
+    for (const sid of r.steps) { if (!d.tasks.some((t) => t.id === sid)) { const p = POOL.find((x) => x.id === sid); if (p) { d.tasks.push({ ...p, done: false }); added++; } } }
+    $("#routines").open = false; save(); renderToday();
+    toast(added ? `„${r.name}“ steht jetzt bei Heute.` : "Die Schritte stehen schon bei Heute.");
+  }
+  function routineCalendar(id) {
+    const r = ROUTINES.find((x) => x.id === id); if (!r) return;
+    const t = new Date(); const [hh, mm] = r.time.split(":");
+    const ds = `${t.getFullYear()}${pad(t.getMonth() + 1)}${pad(t.getDate())}T${hh}${mm}00`;
+    const steps = r.steps.map((sid) => POOL.find((p) => p.id === sid).name).join(", ");
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ambra//DE", "BEGIN:VEVENT", `UID:ambra-${r.id}-${Date.now()}@ambra`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
+      `DTSTART:${ds}`, "DURATION:PT10M", "RRULE:FREQ=DAILY", `SUMMARY:Ambra: ${r.name}`, `DESCRIPTION:${steps}. Öffne Ambra: ${location.origin}`, `URL:${location.origin}`,
+      "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${r.name}`, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = `ambra-${r.id}.ics`;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast(`Öffne die Datei, dann steht „${r.name}“ jeden Tag um ${r.time} in deinem Kalender. Die Uhrzeit kannst du dort ändern.`);
+  }
+
+  // ---------- Mini-Kurs ----------
+  const COURSE = [
+    { learn: 0, act: "Lies den Text in Ruhe. Mehr ist heute nicht zu tun." },
+    { learn: 1, act: "Hak heute eine einzige Grundaufgabe ab, egal welche.", link: "#heute" },
+    { learn: 2, act: "Nimm dir heute eine Sache aus der Liste und fang an, bevor die Lust kommt.", link: "#heute" },
+    { learn: 3, act: "Schreib ins Tagebuch, was du einer guten Freundin sagen würdest, der es so geht wie dir.", link: "#tagebuch" },
+    { learn: 9, act: "Fang deinen Notfallkoffer an. Ein Feld reicht für heute.", link: "#notfall" },
+  ];
+  function renderCourse() {
+    S.course ??= { done: [], last: null };
+    const done = S.course.done.length;
+    const el = $("#course");
+    if (done >= COURSE.length) { el.innerHTML = `<h2 class="h-small">Kurs: Depression verstehen in 5 Tagen</h2><p class="small">Geschafft. Alle Texte findest du weiter unten jederzeit wieder.</p>`; return; }
+    const lockedToday = S.course.last === dayKey();
+    const step = COURSE[done]; const l = LEARN[step.learn];
+    el.innerHTML = `<div class="row-between"><h2 class="h-small">Kurs: Depression verstehen in 5 Tagen</h2><span class="small muted num">Tag ${lockedToday ? done : done + 1} von 5</span></div>
+      <div class="bar"><div class="bar-fill violet" style="transform:scaleX(${done / COURSE.length})"></div></div>
+      ${lockedToday ? '<p class="small">Für heute erledigt. Morgen wartet der nächste Teil, jeden Tag etwa drei Minuten.</p>' : `<h3>${esc(l.t)}</h3>${l.b.map((p) => `<p>${esc(p)}</p>`).join("")}
+      <p class="small"><strong>Deine Aufgabe heute:</strong> ${esc(step.act)} ${step.link ? `<a href="${step.link}">Hingehen</a>` : ""}</p>
+      <button class="btn primary-btn" id="course-done">Teil ${done + 1} erledigt</button>`}`;
+  }
+  function courseDone() {
+    S.course ??= { done: [], last: null };
+    S.course.done.push(dayKey()); S.course.last = dayKey(); save(); renderCourse();
+    toast(S.course.done.length >= COURSE.length ? "Kurs geschafft. Das war viel." : "Schön. Morgen geht es weiter.");
+  }
+
+  // ---------- Brief an morgen ----------
+  function renderLetter() {
+    const L = S.letter;
+    const show = L && L.text && L.for <= dayKey() && !L.read;
+    $("#letter-card").hidden = !show;
+    if (show) $("#letter-text").textContent = L.text;
+  }
+  function saveLetter() {
+    const text = $("#letter-input").value.trim(); if (!text) { toast("Schreib zuerst einen Satz."); return; }
+    const t = new Date(); t.setDate(t.getDate() + 1);
+    S.letter = { text, for: dayKey(t), read: false }; $("#letter-input").value = ""; save();
+    toast("Hinterlegt. Morgen früh wartet er bei Heute auf dich.");
+  }
+
+  // ---------- Notfallkoffer ----------
+  const KIT = [
+    { id: "warn", label: "Woran merke ich, dass es kippt?", ph: "zum Beispiel: Ich ziehe mich zurück, schlafe kaum, alles fühlt sich sinnlos an" },
+    { id: "self", label: "Was kann ich selbst tun, um mich etwas zu beruhigen?", ph: "zum Beispiel: kalt duschen, rausgehen, Musik, eine Decke" },
+    { id: "distract", label: "Welche Menschen oder Orte lenken mich ab?", ph: "zum Beispiel: Café um die Ecke, bei Lena vorbeigehen" },
+    { id: "people", label: "Wen kann ich um Hilfe bitten? Mit Telefonnummer.", ph: "zum Beispiel: Mama 0170 …, Tom 0151 …" },
+    { id: "pros", label: "Welche Fachleute kann ich erreichen?", ph: "zum Beispiel: Hausarztpraxis, Therapeutin, mit Nummern" },
+    { id: "safe", label: "Wie mache ich meine Umgebung sicherer?", ph: "zum Beispiel: Dinge, die mir schaden könnten, jemandem geben" },
+    { id: "reasons", label: "Was ist mir wichtig? Wofür lohnt es sich?", ph: "Menschen, Tiere, Pläne, kleine Dinge" },
+  ];
+  function renderKit() {
+    S.kit ??= {};
+    $("#kit-form").innerHTML = KIT.map((q, i) => `<div class="q"><label for="k-${q.id}">${i + 1}. ${esc(q.label)}</label><textarea id="k-${q.id}" name="${q.id}" class="field" rows="2" maxlength="600" placeholder="${esc(q.ph)}">${esc(S.kit[q.id] || "")}</textarea></div>`).join("") + '<p class="small muted">Wird automatisch gespeichert.</p>';
+  }
+
+  // ---------- Bericht ----------
+  function renderReport() {
+    const end = new Date(); end.setHours(12, 0, 0, 0); const start = new Date(end); start.setDate(end.getDate() - 27);
+    const keys = []; for (let i = 0; i < 28; i++) { const d = new Date(start); d.setDate(start.getDate() + i); keys.push(dayKey(d)); }
+    const en = { 1: 0, 2: 0, 3: 0 }; let wins = 0; const taskCount = {};
+    keys.forEach((k) => { const d = S.days[k]; if (!d) return; if (d.energy) en[d.energy]++; if (hasWin(d)) wins++; (d.tasks || []).filter((t) => t.done && !t.here).forEach((t) => (taskCount[t.name] = (taskCount[t.name] || 0) + 1)); });
+    const topTasks = Object.entries(taskCount).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const strip = keys.map((k) => { const e = S.days[k]?.energy; return `<span class="rep-day ${e ? "e" + e : ""}" title="${esc(fmtDay(k))}">${fromKey(k).getDate()}</span>`; }).join("");
+    const feels = $("#rep-feel").checked ? topFeelings() : [];
+    const diary = $("#rep-diary").checked ? keys.slice().reverse().flatMap((k) => (S.diary[k]?.entries || []).map((e) => ({ k, ...e }))).slice(0, 12) : [];
+    const ins = insights();
+    $("#report").innerHTML = `
+      <h2>Bericht aus Ambra</h2>
+      <p class="small muted">${esc(fmtDay(keys[0], { day: "numeric", month: "long" }))} bis ${esc(fmtDay(keys[27], { day: "numeric", month: "long", year: "numeric" }))}${S.profile.name ? `, ${esc(S.profile.name)}` : ""}</p>
+      <h3>Kraft im Verlauf</h3>
+      <div class="rep-strip">${strip}</div>
+      <p class="small">Hell: fast keine Kraft. Mittel: ein bisschen. Dunkel: geht ganz gut. Leer: keine Angabe.</p>
+      <p>${tage(en[3])} „geht ganz gut“, ${tage(en[2])} „ein bisschen“, ${tage(en[1])} „fast keine Kraft“. ${tage(wins)} mit mindestens einer erledigten Aufgabe.</p>
+      ${feels.length ? `<h3>Häufigste Gefühle</h3><p>${feels.map(([f, n]) => `${esc(f)} (${n}×)`).join(", ")}</p>` : ""}
+      ${topTasks.length ? `<h3>Was oft geklappt hat</h3><ul class="plain-list">${topTasks.map(([n, c]) => `<li>${esc(n)} (${c}×)</li>`).join("")}</ul>` : ""}
+      ${ins.length ? `<h3>Mögliche Muster</h3><ul class="plain-list">${ins.map((x) => `<li>Nach Tagen, an denen ich ${x.g.name} war, hatte ich öfter mehr Kraft.</li>`).join("")}</ul>` : ""}
+      ${diary.length ? `<h3>Aus meinem Tagebuch</h3>${diary.map((e) => `<p class="small"><strong>${esc(fmtDay(e.k, { day: "numeric", month: "short" }))}:</strong> ${esc(e.text)}</p>`).join("")}` : ""}
+      <h3>Was ich ansprechen möchte</h3>
+      <div class="rep-lines"><span></span><span></span><span></span></div>
+      <p class="small muted">Selbst erfasst mit Ambra. Keine Diagnose, sondern eigene Angaben.</p>`;
+  }
+
   // ---------- Woche und Verlauf ----------
   function ensureWeek() {
     const wk = weekKey();
@@ -741,7 +948,6 @@
     $("#week-bonus").textContent = S.week.allBonus ? "Alle geschafft. Was für eine Woche." : "Jedes Ziel bringt 20 Punkte, alle zusammen noch 30 obendrauf.";
     renderCalendar();
   }
-  const tage = (n) => `${n} ${n === 1 ? "Tag" : "Tage"}`;
   function goalToToday(id) {
     ensureWeek(); const g = S.week.goals.find((x) => x.id === id); if (!g) return;
     if (!today()) S.days[dayKey()] = { energy: 2, tasks: buildTasks(2) };
@@ -1018,8 +1224,8 @@
     "Kannst du mir heute einfach ein bisschen schreiben? Ich brauche gerade etwas Gesellschaft.",
     "Hast du Lust, später mit mir einen kurzen Spaziergang zu machen?",
   ];
-  function openCompany() {
-    $("#company-text").value = COMPANY_TEXTS[0];
+  function openCompany(text) {
+    $("#company-text").value = typeof text === "string" ? text : COMPANY_TEXTS[0];
     $("#company-chips").innerHTML = COMPANY_TEXTS.map((t, i) => `<button type="button" class="chip-btn" data-company="${i}">${esc(["Telefonieren", "Vorbeikommen", "Schreiben", "Spazieren"][i])}</button>`).join("");
     $("#company-share").hidden = !navigator.share;
     updateWa(); $("#company-dialog").showModal();
@@ -1038,6 +1244,7 @@
       date: dayKey(),
       today: d ? d.tasks.filter((t) => t.done).map((t) => t.name).slice(0, 20) : [],
       weekWins: wins,
+      signal: S.signal === dayKey(),
       goals: S.week.goals.map((g) => ({ name: g.name, count: g.count, target: g.target })).slice(0, 8),
     };
   }
@@ -1114,7 +1321,7 @@
   async function showFriend(id) {
     document.body.classList.add("friend");
     document.querySelectorAll(".tab").forEach((t) => (t.hidden = t.dataset.name !== "freund"));
-    $("#friend-card").hidden = true; $("#friend-heart").hidden = true; $("#friend-gift").hidden = true;
+    $("#friend-card").hidden = true; $("#friend-heart").hidden = true; $("#friend-gift").hidden = true; $("#friend-signal").hidden = true;
     $("#friend-lead").textContent = "Wird geladen …";
     try {
       const res = await fetch(`/api/share/${encodeURIComponent(id)}`); const data = await res.json();
@@ -1133,6 +1340,7 @@
         $("#friend-goals").innerHTML = (s.goals || []).map((g) => `<div class="goal"><div class="goal-top"><span>${esc(g.name)}</span><span class="num">${g.count}/${g.target}</span></div></div>`).join("");
         $("#friend-updated").textContent = s.updatedAt ? `Zuletzt aktualisiert: ${new Date(s.updatedAt).toLocaleString("de-DE", { weekday: "long", hour: "2-digit", minute: "2-digit" })}` : "";
         $("#friend-card").hidden = false; $("#friend-heart").hidden = false;
+        $("#friend-signal").hidden = !(s.signal && s.date === dayKey());
       }
       $("#friend-gift").hidden = false;
       $("#gift-send").onclick = async () => {
@@ -1250,6 +1458,11 @@
     const eg = e.target.closest("[data-edit-goal]"); if (eg) return editGoal(eg.dataset.editGoal);
     const dg = e.target.closest("[data-del-goal]"); if (dg) return deleteGoal(dg.dataset.delGoal);
     if (e.target.closest("[data-open-company]")) return openCompany();
+    const fl = e.target.closest("[data-feel]"); if (fl) return setFeel(fl.dataset.feel);
+    if (e.target.closest("[data-signal]")) return sendSignal();
+    const ro = e.target.closest("[data-routine]"); if (ro) return takeRoutine(ro.dataset.routine);
+    const rc2 = e.target.closest("[data-routine-cal]"); if (rc2) return routineCalendar(rc2.dataset.routineCal);
+    if (e.target.closest("#course-done")) return courseDone();
     const wy = e.target.closest("[data-why]"); if (wy) return showWhy(wy.dataset.why);
     const sd = e.target.closest("[data-sport-done]"); if (sd) return sportDone(sd.dataset.sportDone, true);
     const su = e.target.closest("[data-sport-undo]"); if (su) return sportDone(su.dataset.sportUndo, false);
@@ -1310,6 +1523,15 @@
   $("#import-file").addEventListener("change", (e) => e.target.files[0] && importData(e.target.files[0]));
   $("#help-open").onclick = () => $("#help-dialog").showModal();
   $("#just-here").onclick = justHere;
+  $("#together-btn").onclick = startTogether;
+  $("#td-stop").onclick = () => $("#together-dialog").close();
+  $("#together-dialog").addEventListener("close", () => clearInterval(tdTimer));
+  $("#letter-save").onclick = saveLetter;
+  $("#letter-done").onclick = () => { if (S.letter) S.letter.read = true; persist(); renderLetter(); };
+  $("#help-kit").onclick = () => $("#help-dialog").close();
+  $("#kit-form").addEventListener("input", (e) => { S.kit ??= {}; S.kit[e.target.name] = e.target.value; persist(); });
+  $("#rep-print").onclick = () => { renderReport(); window.print(); };
+  $("#rep-diary").onchange = renderReport; $("#rep-feel").onchange = renderReport;
   $("#why-close").onclick = () => $("#why-dialog").close();
   $("#sd-close").onclick = () => $("#sticker-dialog").close();
   $("#sticker-dialog").addEventListener("close", () => setTimeout(showNextSticker, 300));

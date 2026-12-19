@@ -48,6 +48,12 @@
     <p class="lead">Du musst heute nicht alles schaffen. Nur das Nächste.</p>
   </div>
 
+  <div class="card soft-violet letter-card" id="letter-card" hidden>
+    <h2 class="h-small">Ein Brief von dir, von gestern Abend</h2>
+    <p class="letter-text" id="letter-text"></p>
+    <button class="btn ghost" id="letter-done">Gelesen</button>
+  </div>
+
   <div class="card checkin" id="checkin">
     <h2>Wie viel Kraft hast du gerade?</h2>
     <p class="muted">Ehrlich ist hier genau richtig. Danach richten sich deine Aufgaben.</p>
@@ -65,6 +71,10 @@
         <span class="num" id="task-count"></span>
       </div>
       <p class="muted" id="energy-note"></p>
+      <details class="feel" id="feel">
+        <summary id="feel-summary">Magst du dein Gefühl benennen?</summary>
+        <div class="feel-grid" id="feel-grid"></div>
+      </details>
       <div class="bar" id="day-progress"><div class="bar-fill" id="day-bar"></div></div>
       <a class="next-sticker small" id="next-sticker" href="#belohnungen"></a>
       <ul class="task-list" id="task-list"></ul>
@@ -77,8 +87,8 @@
         <p>Heute reicht eine einzige Sache aus der Liste. Oder auch gar keine. Dass du hier bist, zählt schon.</p>
         <div class="row-gap">
           <button class="btn primary-btn" id="just-here">Heute nur kurz hier sein</button>
-          <button class="btn" data-open-company>Jemanden um Gesellschaft bitten</button>
-          <button class="btn ghost" data-open-help>Mir geht es sehr schlecht</button>
+          <button class="btn" data-signal>Meinem Menschen Bescheid sagen</button>
+          <a class="btn ghost" href="#notfall">Mein Notfallkoffer</a>
         </div>
       </div>
 
@@ -87,10 +97,21 @@
         <button class="btn primary-btn" id="add-task">Eigene Aufgabe</button>
       </div>
 
+      <div class="together" id="together">
+        <span class="small" id="together-text">Fang mit anderen gemeinsam an. Fünf Minuten, jeder für sich.</span>
+        <button class="btn" id="together-btn">Gemeinsam anfangen</button>
+      </div>
+
       <div class="row-gap">
         <button class="btn dashed" id="more-task">Noch eine kleine Sache</button>
         <button class="btn ghost" id="change-energy">Kraft neu einschätzen</button>
       </div>
+
+      <details class="later" id="routines">
+        <summary>Routine übernehmen</summary>
+        <p class="muted small">Drei kleine Schritte, die zusammengehören. Mit einem Tipp stehen sie bei Heute.</p>
+        <ul class="later-list" id="routine-list"></ul>
+      </details>
 
       <details class="later" id="later">
         <summary>Größere Schritte für bessere Tage</summary>
@@ -163,6 +184,10 @@
     <p class="bonus-note" id="week-bonus"></p>
     <button class="btn dashed" id="add-goal">Eigenes Wochenziel</button>
   </div>
+  <div class="card" id="insights-card">
+    <h2>Was dir hilft</h2>
+    <div id="insights"></div>
+  </div>
   <div class="card">
     <h2>Deine Kraft in den letzten 4 Wochen</h2>
     <p class="muted small">Ein schlechter Tag fühlt sich oft an wie immer. Hier siehst du, dass es auch andere gab.</p>
@@ -195,6 +220,13 @@
       <span class="small muted" id="diary-saved" aria-live="polite"></span>
     </div>
     <p class="small muted">Mit „Speichern“ oder „Andere Frage“ wird dein Text als Eintrag abgelegt, und das Feld ist wieder frei.</p>
+  </div>
+  <div class="card">
+    <h2>Brief an morgen</h2>
+    <p class="small muted">Ein Satz an dich selbst. Er erscheint morgen früh als Erstes bei Heute.</p>
+    <label for="letter-input" class="sr-only">Brief an morgen</label>
+    <textarea id="letter-input" class="field" rows="2" maxlength="300" placeholder="Liebe Ich von morgen, …"></textarea>
+    <button class="btn" id="letter-save">Für morgen hinterlegen</button>
   </div>
   <div class="card">
     <h2>Deine Einträge</h2>
@@ -234,6 +266,8 @@
     <h1>Verstehen, was gerade passiert</h1>
     <p class="lead">Kurze Erklärungen in einfacher Sprache, mit Quellen. Für dich und für Menschen, die dich unterstützen.</p>
   </div>
+  <div class="card soft-violet course" id="course"></div>
+  <h2 class="h-small">Alle Texte</h2>
   <div class="learn-list" id="learn-list"></div>
   <p class="disclaimer">Ambra ersetzt keine Therapie und keine ärztliche Behandlung. Wenn es dir seit mehr als zwei Wochen fast jeden Tag schlecht geht, sprich mit deiner Hausarztpraxis oder einer Psychotherapeutin. In Deutschland vermittelt die 116117 Termine.</p>
 </section>
@@ -277,11 +311,39 @@
   </section>
 </section>
 
+<section id="tab-notfall" class="tab" data-name="notfall" hidden>
+  <div class="section-head">
+    <h1>Mein Notfallkoffer</h1>
+    <p class="lead">Ein Plan für Tage, an denen es kippt. Füll ihn an einem besseren Tag aus, dann ist er da, wenn du ihn brauchst. Er bleibt nur auf deinem Gerät.</p>
+  </div>
+  <form class="card profile-form" id="kit-form" autocomplete="off"></form>
+  <div class="card">
+    <h2 class="h-small">Immer erreichbar</h2>
+    <p class="small">Telefonseelsorge, kostenlos und rund um die Uhr: <a href="tel:08001110111">0800 111 0 111</a> oder <a href="tel:08001110222">0800 111 0 222</a>. Bei akuter Gefahr: <a href="tel:112">112</a>.</p>
+    <p class="small muted">Der Aufbau folgt dem Sicherheitsplan nach Stanley und Brown, der in der Krisenhilfe verbreitet ist. Am besten füllst du ihn mit deiner Therapeutin oder einem vertrauten Menschen aus.</p>
+  </div>
+</section>
+
+<section id="tab-bericht" class="tab" data-name="bericht" hidden>
+  <div class="section-head no-print">
+    <h1>Bericht für deinen Termin</h1>
+    <p class="lead">Eine Seite mit deinen letzten vier Wochen. Du entscheidest, was drinsteht. Drucke sie aus oder speichere sie als PDF und nimm sie mit.</p>
+  </div>
+  <div class="card no-print">
+    <label class="opt"><input type="checkbox" id="rep-diary"> Tagebucheinträge mitnehmen</label>
+    <label class="opt"><input type="checkbox" id="rep-feel" checked> Benannte Gefühle mitnehmen</label>
+    <button class="btn primary-btn" id="rep-print">Drucken oder als PDF speichern</button>
+  </div>
+  <article class="card report" id="report"></article>
+</section>
+
 <section id="tab-mehr" class="tab" data-name="mehr" hidden>
   <div class="section-head">
     <h1>Mehr</h1>
   </div>
   <div class="more-grid">
+    <a class="card more-link" href="#notfall"><h2 class="h-small">Mein Notfallkoffer</h2><p class="small muted">Dein Plan für Tage, an denen es kippt.</p></a>
+    <a class="card more-link" href="#bericht"><h2 class="h-small">Bericht für deinen Termin</h2><p class="small muted">Vier Wochen auf einer Seite, für Ärztin oder Therapeut.</p></a>
     <a class="card more-link" href="#ueber"><h2 class="h-small">Über mich</h2><p class="small muted">Freiwillige Fragen, damit Ambra besser zu dir passt.</p></a>
     <a class="card more-link" href="#koerper"><h2 class="h-small">Bewegung &amp; Essen</h2><p class="small muted">Bewegung für die Woche und einfache Rezepte.</p></a>
     <a class="card more-link" href="#verstehen"><h2 class="h-small">Verstehen</h2><p class="small muted">Was bei Depression passiert, und was hilft.</p></a>
@@ -412,6 +474,7 @@ Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, w
       <button class="btn primary-btn" id="share-copy">Link kopieren</button>
       <button class="btn" id="share-send" hidden>Link senden</button>
     </div>
+    <button class="btn" data-signal>Heute ist ein schwerer Tag, Bescheid sagen</button>
     <h2 class="h-small">Herzen für dich</h2>
     <div id="hearts" class="hearts"></div>
     <button class="btn ghost" id="share-stop">Teilen beenden und Link löschen</button>
@@ -422,6 +485,10 @@ Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, w
   <div class="section-head">
     <h1 id="friend-title">Kleine Siege</h1>
     <p class="lead" id="friend-lead"></p>
+  </div>
+  <div class="card soft-violet" id="friend-signal" hidden>
+    <h2 class="h-small">Heute ist ein schwerer Tag</h2>
+    <p>Das wurde dir gerade mitgeteilt. Ein Herz, eine kurze Nachricht oder ein Anruf kann jetzt viel bedeuten. Ratschläge braucht es nicht.</p>
   </div>
   <div class="card" id="friend-card">
     <h2 class="h-small">Heute geschafft</h2>
@@ -480,6 +547,7 @@ Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, w
   <a class="btn call danger" href="tel:112">Notruf 112 bei akuter Gefahr</a>
   <p class="small">In Italien: Telefono Amico 02 2327 2327. In ganz Europa erreichst du den Notruf über die 112.</p>
   <p class="small">Wenn du kannst, schreib oder ruf auch jemanden an, dem du vertraust.</p>
+  <a class="btn call alt" href="#notfall" id="help-kit">Mein Notfallkoffer</a>
   <button class="btn ghost" id="help-close">Schließen</button>
 </dialog>
 
@@ -501,6 +569,14 @@ Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, w
   <p id="sd-line"></p>
   <p class="num sd-points" id="sd-points"></p>
   <div class="dialog-actions"><button class="btn primary-btn" id="sd-close">Schön</button></div>
+</dialog>
+
+<dialog id="together-dialog" class="dialog together-dialog">
+  <p class="small muted" id="td-count"></p>
+  <h2>Fünf Minuten, gemeinsam</h2>
+  <p>Such dir eine Sache aus deiner Liste aus und fang einfach an. Wenn die Zeit um ist, darfst du aufhören.</p>
+  <p class="td-timer num" id="td-timer" aria-live="off">5:00</p>
+  <div class="dialog-actions"><button class="btn ghost" id="td-stop">Beenden</button></div>
 </dialog>
 
 <dialog id="why-dialog" class="dialog">

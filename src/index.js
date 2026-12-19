@@ -163,6 +163,31 @@ export class ShareBox {
   }
 }
 
+// ---------- Gemeinsam anfangen ----------
+// Zählt anonym, wie viele Menschen in den letzten 10 Minuten „Gemeinsam anfangen“ gedrückt haben.
+// Gespeichert werden nur Zeitstempel, keine Kennungen.
+export class Together {
+  constructor(state) { this.storage = state.storage; }
+  async fetch(request) {
+    const now = Date.now();
+    let list = ((await this.storage.get("t")) || []).filter((t) => now - t < 10 * 60 * 1000);
+    if (request.method === "POST") { list.push(now); list = list.slice(-500); }
+    await this.storage.put("t", list);
+    return json({ count: list.length });
+  }
+}
+
+async function handleTogether(request, env) {
+  if (!env.TOGETHER) return json({ count: 0 });
+  if (request.method === "POST" && env.SHARE_LIMITER) {
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    const { success } = await env.SHARE_LIMITER.limit({ key: ip });
+    if (!success) return json({ error: "Zu viele Anfragen." }, 429);
+  }
+  const stub = env.TOGETHER.get(env.TOGETHER.idFromName("global"));
+  return stub.fetch("https://together/", { method: request.method === "POST" ? "POST" : "GET" });
+}
+
 async function handleShare(request, env, url) {
   if (!env.SHARES) return json({ error: "Teilen ist noch nicht eingerichtet." }, 503);
   if (env.SHARE_LIMITER) {
@@ -196,6 +221,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/chat") return handleChat(request, env);
+    if (url.pathname === "/api/together") return handleTogether(request, env);
     if (url.pathname === "/api/share" || url.pathname.startsWith("/api/share/")) {
       const origin = request.headers.get("origin");
       if (request.method !== "GET" && origin && new URL(origin).host !== url.host) return json({ error: "Nicht erlaubt." }, 403);

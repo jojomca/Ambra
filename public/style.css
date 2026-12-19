@@ -357,3 +357,32 @@ textarea.field{resize:vertical; line-height:1.6}
 .diary-day .d-head{display:flex; align-items:center; gap:8px; font-family:var(--display); font-weight:600; font-size:16px; color:var(--ink-soft)}
 .diary-entry .d-foot{display:flex; justify-content:space-between; align-items:center}
 .diary-list{gap:20px}
+
+/* Runde 5 */
+.feel{border-top:1px solid var(--line); padding-top:4px}
+.feel summary{cursor:pointer; font-weight:600; color:var(--ink-soft); min-height:44px; display:flex; align-items:center}
+.feel-grid{display:flex; flex-direction:column; gap:12px; padding:4px 0 8px}
+.feel-group{display:flex; flex-direction:column; gap:4px}
+.feel-group .chips{margin-top:0}
+.chip-btn.on{background:var(--primary); border-color:var(--primary); color:var(--on-dark)}
+.together{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:12px 16px; border:1px solid var(--line); border-radius:var(--r); background:var(--card-tint)}
+.together .small{flex:1 1 200px; color:var(--ink-soft)}
+.together-dialog{text-align:center}
+.td-timer{font-size:56px; line-height:1; color:var(--primary); margin:16px 0}
+.together-dialog .dialog-actions{justify-content:center}
+.letter-text{font-family:var(--display); font-weight:600; font-size:21px; line-height:1.35; color:var(--ink)}
+.course h3{font-size:21px}
+.routine .row-gap{flex:none}
+.report h2{font-size:27px} .report h3{font-size:17px; margin-top:8px}
+.rep-strip{display:grid; grid-template-columns:repeat(14,minmax(0,1fr)); gap:4px}
+.rep-day{aspect-ratio:1; border-radius:var(--r-sm); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted)}
+.rep-day.e1{background:var(--e1); color:var(--ink); border-color:transparent} .rep-day.e2{background:var(--e2); color:var(--ink); border-color:transparent} .rep-day.e3{background:var(--e3); color:var(--on-dark); border-color:transparent}
+.rep-lines{display:flex; flex-direction:column; gap:24px; padding:8px 0}
+.rep-lines span{display:block; border-bottom:1px solid var(--secondary); height:8px}
+@media print{
+  .top, .bottom-nav, .foot, .no-print, .toast{display:none !important}
+  body{background:var(--card)}
+  .page{padding:0}
+  .report{border:none; padding:0}
+  .rep-day{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+}

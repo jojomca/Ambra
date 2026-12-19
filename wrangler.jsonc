@@ -14,8 +14,8 @@
     { "name": "SHARE_LIMITER", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }
   ],
   "durable_objects": {
-    "bindings": [{ "name": "SHARES", "class_name": "ShareBox" }]
+    "bindings": [{ "name": "SHARES", "class_name": "ShareBox" }, { "name": "TOGETHER", "class_name": "Together" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ShareBox"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ShareBox"] }, { "tag": "v2", "new_sqlite_classes": ["Together"] }],
   "observability": { "enabled": true }
 }
