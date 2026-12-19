@@ -77,25 +77,53 @@
     { id: "r-ausflug", name: "Ein kleiner Ausflug, du wählst", desc: "Café, Park, Museum. Was dir guttut.", cost: 500, bg: "s4" },
   ];
 
-  const STICKERS = [
-    { id: "first", label: "Erster<br>Haken", shape: "s-circle", bg: "s1", hint: "1 Aufgabe", test: (s) => s.totalDone >= 1 },
-    { id: "teeth", label: "Zähne<br>geputzt", shape: "s-round", bg: "s2", hint: "Zähneputzen abhaken", test: (s) => s.flags.zaehne },
-    { id: "up", label: "Aufge-<br>standen", shape: "s-blob", bg: "s3", hint: "Aufstehen abhaken", test: (s) => s.flags.aufstehen },
-    { id: "light", label: "Licht<br>getankt", shape: "s-circle", bg: "s1", hint: "Eine Licht-Aufgabe", test: (s) => s.flags.outside },
-    { id: "contact", label: "Nicht<br>allein", shape: "s-round", bg: "s4", hint: "Jemandem schreiben", test: (s) => s.flags.contact },
-    { id: "diary", label: "Erste<br>Seite", shape: "s-blob", bg: "s2", hint: "Ins Tagebuch schreiben", test: (s) => s.flags.diary },
-    { id: "own", label: "Eigener<br>Weg", shape: "s-circle", bg: "s3", hint: "Eigene Aufgabe schaffen", test: (s) => s.flags.own },
-    { id: "d3", label: "3 Tage<br>mit Sieg", shape: "s-round", bg: "s2", hint: "3 Tage insgesamt", test: (s) => countWinDays(s) >= 3 },
-    { id: "t10", label: "10<br>Haken", shape: "s-blob", bg: "s3", hint: "10 Aufgaben", test: (s) => s.totalDone >= 10 },
-    { id: "big", label: "Großer<br>Schritt", shape: "s-circle", bg: "s4", hint: "Einen größeren Schritt", test: (s) => s.flags.big },
-    { id: "goal", label: "Erstes<br>Wochenziel", shape: "s-round", bg: "s4", hint: "1 Wochenziel", test: (s) => s.flags.goal },
-    { id: "talk", label: "Darüber<br>geredet", shape: "s-blob", bg: "s5", hint: "Text unter Reden kopieren", test: (s) => s.flags.talk },
-    { id: "me", label: "Über<br>mich", shape: "s-round", bg: "s4", hint: "3 Fragen beantworten", test: (s) => s.flags.profile },
-    { id: "move", label: "In Be-<br>wegung", shape: "s-blob", bg: "s2", hint: "Bewegung der Woche", test: (s) => s.flags.sport },
-    { id: "d7", label: "7 Tage<br>mit Sieg", shape: "s-circle", bg: "s1", hint: "7 Tage insgesamt", test: (s) => countWinDays(s) >= 7 },
-    { id: "t50", label: "50<br>Haken", shape: "s-round", bg: "s2", hint: "50 Aufgaben", test: (s) => s.totalDone >= 50 },
-    { id: "d30", label: "30 Tage<br>mit Sieg", shape: "s-blob", bg: "s3", hint: "30 Tage insgesamt", test: (s) => countWinDays(s) >= 30 },
+  // ---------- Sticker: drei Kapitel, eigene Illustrationen, Fortschritt bis zum nächsten ----------
+  const ART = {
+    first: '<circle cx="32" cy="32" r="22" class="f1"/><circle cx="32" cy="32" r="16" class="f3"/><path d="M24 32.5l5.5 5.5L41 26.5" class="w0"/><path d="M50 12l1.6 3.4L55 17l-3.4 1.6L50 22l-1.6-3.4L45 17l3.4-1.6z" class="f2"/>',
+    teeth: '<path d="M14 46c6-10 30-10 36 0" class="s4"/><circle cx="22" cy="24" r="6" class="f1"/><circle cx="34" cy="18" r="8" class="f2"/><circle cx="44" cy="28" r="5" class="f1"/><path d="M30 14l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4z" class="f0"/><rect x="12" y="44" width="40" height="6" rx="3" class="f3"/>',
+    up: '<path d="M8 44h48" class="s4"/><path d="M18 44a14 14 0 0 1 28 0z" class="f2"/><path d="M32 14v6M14 22l4 4M50 22l-4 4M8 34h5M51 34h5" class="s3"/><path d="M12 50h40" class="s1"/>',
+    diary: '<path d="M10 18c8-3 15-3 22 2v30c-7-5-14-5-22-2z" class="f1"/><path d="M54 18c-8-3-15-3-22 2v30c7-5 14-5 22-2z" class="f2"/><path d="M38 28h10M38 34h8M16 28h10M16 34h8" class="s4"/><path d="M46 8l6 6-14 14-7 1 1-7z" class="f3"/>',
+    me: '<circle cx="28" cy="28" r="17" class="f1"/><circle cx="28" cy="28" r="12" class="f0"/><path d="M28 35s-7-4.3-7-9c0-2.5 2-4.3 4.2-4.3 1.3 0 2.2.6 2.8 1.5.6-.9 1.5-1.5 2.8-1.5 2.2 0 4.2 1.8 4.2 4.3 0 4.7-7 9-7 9z" class="f3"/><path d="M40 40l12 12" class="s4w"/>',
+    light: '<rect x="14" y="12" width="36" height="40" rx="4" class="f1"/><path d="M32 12v40M14 32h36" class="s4"/><circle cx="40" cy="22" r="5" class="f3"/><path d="M40 12v-4M48 14l3-3M50 22h4" class="s3"/>',
+    contact: '<path d="M8 16h28a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H20l-7 6v-6H8a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4z" class="f2"/><path d="M56 28H34a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h12l7 5v-5h3a4 4 0 0 0 4-4V32a4 4 0 0 0-4-4z" class="f3"/><circle cx="40" cy="37" r="1.8" class="f0"/><circle cx="46" cy="37" r="1.8" class="f0"/><circle cx="52" cy="37" r="1.8" class="f0"/>',
+    own: '<ellipse cx="20" cy="46" rx="5" ry="7" class="f2"/><ellipse cx="34" cy="34" rx="5" ry="7" class="f3"/><ellipse cx="46" cy="18" rx="5" ry="7" class="f4"/><circle cx="17" cy="37" r="1.6" class="f2"/><circle cx="31" cy="25" r="1.6" class="f3"/><circle cx="43" cy="9" r="1.6" class="f4"/>',
+    move: '<path d="M8 40c8 0 8-8 16-8s8 8 16 8 8-8 16-8" class="s3"/><path d="M8 50c8 0 8-8 16-8s8 8 16 8 8-8 16-8" class="s1"/><circle cx="44" cy="16" r="6" class="f2"/><path d="M20 26l6-10h8" class="s4"/>',
+    d3: '<path d="M14 26l2.4 5 5.6.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.6-.8z" class="f2"/><path d="M32 12l3 6.2 6.8 1-5 4.8 1.2 6.8L32 27.6l-6 3.2 1.2-6.8-5-4.8 6.8-1z" class="f3"/><path d="M50 26l2.4 5 5.6.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.6-.8z" class="f2"/><path d="M14 50h36" class="s1"/>',
+    t10: '<path d="M32 54V30" class="s4"/><path d="M32 36c-10 0-14-6-14-14 10 0 14 6 14 14z" class="f2"/><path d="M32 30c0-10 6-16 16-16 0 10-6 16-16 16z" class="f3"/><path d="M20 54h24" class="s4"/>',
+    goal: '<path d="M6 52l18-22 10 10 8-8 16 20z" class="f2"/><path d="M34 40V12" class="s4"/><path d="M34 12h16l-4 5 4 5H34z" class="f3"/>',
+    talk: '<path d="M32 50s-18-10.6-18-22c0-6 4.7-10.5 10-10.5 3.4 0 6 1.6 8 4 2-2.4 4.6-4 8-4 5.3 0 10 4.5 10 10.5C50 39.4 32 50 32 50z" class="f2"/><path d="M26 30h12M26 36h8" class="s0"/>',
+    big: '<path d="M4 54l20-30 8 10 10-16 18 36z" class="f2"/><path d="M42 18l-4 6 4 2 4-2z" class="f0"/><path d="M42 18V6" class="s4"/><path d="M42 6h10l-3 3.5 3 3.5H42z" class="f3"/>',
+    d7: '<path d="M38 10a20 20 0 1 0 14 34A16 16 0 0 1 38 10z" class="f3"/><circle cx="50" cy="14" r="2" class="f2"/><circle cx="56" cy="24" r="1.6" class="f2"/><circle cx="12" cy="14" r="1.6" class="f2"/><circle cx="8" cy="30" r="1.4" class="f1"/><circle cx="20" cy="8" r="1.4" class="f1"/><circle cx="56" cy="36" r="1.4" class="f1"/><circle cx="46" cy="6" r="1.2" class="f1"/>',
+    t50: '<path d="M32 24c-6-14-22-14-22 0 0 8 10 10 22 8z" class="f2"/><path d="M32 24c6-14 22-14 22 0 0 8-10 10-22 8z" class="f3"/><path d="M32 32c-5 4-16 6-16 14 0 6 10 6 16-6z" class="f1"/><path d="M32 32c5 4 16 6 16 14 0 6-10 6-16-6z" class="f2"/><path d="M32 18v30" class="s4"/>',
+    d30: '<path d="M26 54l3-34h6l3 34z" class="f1"/><path d="M27.5 38h9M28.5 28h7" class="s3"/><rect x="25" y="12" width="14" height="8" rx="2" class="f3"/><path d="M32 8l-5 4h10z" class="f4"/><path d="M39 16l18-6v12zM25 16L7 10v12z" class="f2o"/><path d="M14 54h36" class="s4"/>',
+  };
+  const CHAPTERS = [
+    { id: "c1", name: "Ankommen", line: "Die ersten Schritte. Jeder davon zählt.", bonus: 100 },
+    { id: "c2", name: "Dranbleiben", line: "Kleine Dinge, die du immer wieder tust.", bonus: 150 },
+    { id: "c3", name: "Aufblühen", line: "Für alles, was mit der Zeit wächst.", bonus: 250 },
   ];
+  const RARITY = { 1: { name: "Häufig", pts: 20 }, 2: { name: "Selten", pts: 40 }, 3: { name: "Besonders", pts: 80 } };
+  const flag = (k) => (s) => [s.flags[k] ? 1 : 0, 1];
+  const STICKERS = [
+    { id: "first", ch: "c1", r: 1, name: "Der erste Haken", line: "Hier fängt alles an.", hint: "Hak eine Aufgabe ab", prog: (s) => [Math.min(s.totalDone, 1), 1] },
+    { id: "teeth", ch: "c1", r: 1, name: "Frischer Start", line: "Zähneputzen ist Selbstfürsorge. Wirklich.", hint: "Zähne putzen abhaken", prog: flag("zaehne") },
+    { id: "up", ch: "c1", r: 1, name: "Sonnenaufgang", line: "Aufstehen ist an manchen Tagen der größte Schritt.", hint: "Aufstehen abhaken", prog: flag("aufstehen") },
+    { id: "diary", ch: "c1", r: 1, name: "Erste Seite", line: "Gedanken aufschreiben schafft ein bisschen Abstand.", hint: "Ins Tagebuch schreiben", prog: flag("diary") },
+    { id: "me", ch: "c1", r: 1, name: "Das bin ich", line: "Ambra kennt dich jetzt ein bisschen besser.", hint: "3 Fragen in Über mich", prog: flag("profile") },
+    { id: "light", ch: "c2", r: 2, name: "Lichtfänger", line: "Ein bisschen Helligkeit für dich.", hint: "Eine Licht-Aufgabe", prog: flag("outside") },
+    { id: "contact", ch: "c2", r: 2, name: "Nicht allein", line: "Du hast dich gemeldet. Das ist mutig.", hint: "Jemandem schreiben", prog: flag("contact") },
+    { id: "own", ch: "c2", r: 2, name: "Eigener Weg", line: "Du weißt selbst, was dir guttut.", hint: "Eine eigene Aufgabe schaffen", prog: flag("own") },
+    { id: "move", ch: "c2", r: 2, name: "In Bewegung", line: "Dein Körper hat mitgemacht.", hint: "Eine Bewegung der Woche", prog: flag("sport") },
+    { id: "d3", ch: "c2", r: 2, name: "Drei gute Tage", line: "Drei Tage mit einem kleinen Sieg.", hint: "3 Tage mit einem Haken", prog: (s) => [Math.min(countWinDays(s), 3), 3] },
+    { id: "talk", ch: "c2", r: 2, name: "Ausgesprochen", line: "Reden hilft, auch mit einer KI als Anfang.", hint: "Unter Reden den Text kopieren", prog: flag("talk") },
+    { id: "t10", ch: "c3", r: 2, name: "Erster Trieb", line: "Zehn Haken. Etwas wächst.", hint: "10 Aufgaben insgesamt", prog: (s) => [Math.min(s.totalDone, 10), 10] },
+    { id: "goal", ch: "c3", r: 2, name: "Gipfelfahne", line: "Ein ganzes Wochenziel geschafft.", hint: "Ein Wochenziel schaffen", prog: flag("goal") },
+    { id: "big", ch: "c3", r: 3, name: "Großer Schritt", line: "Etwas Großes, in deinem Tempo.", hint: "Einen größeren Schritt schaffen", prog: flag("big") },
+    { id: "d7", ch: "c3", r: 3, name: "Sieben Nächte", line: "Sieben Tage mit einem kleinen Sieg, egal wann.", hint: "7 Tage mit einem Haken", prog: (s) => [Math.min(countWinDays(s), 7), 7] },
+    { id: "t50", ch: "c3", r: 3, name: "Schmetterling", line: "Fünfzig Haken. Schau, was daraus geworden ist.", hint: "50 Aufgaben insgesamt", prog: (s) => [Math.min(s.totalDone, 50), 50] },
+    { id: "d30", ch: "c3", r: 3, name: "Leuchtturm", line: "Dreißig Tage. Du leuchtest auch für andere.", hint: "30 Tage mit einem Haken", prog: (s) => [Math.min(countWinDays(s), 30), 30] },
+  ];
+  const stickerSvg = (id, size = 64) => `<svg class="art" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">${ART[id] || ""}</svg>`;
 
   const PRAISE = ["Geschafft. Das zählt.", "Ein kleiner Sieg. Gut gemacht.", "Das war nicht nichts. Das war etwas.", "Schritt für Schritt. Genau so.", "Stark. Wirklich.", "Du hast etwas für dich getan."];
 
@@ -799,22 +827,81 @@
     const r = S.rewards.find((x) => x.id === id); if (!r || S.points < r.cost) return;
     addPoints(-r.cost); save(); renderAll(); toast(`Eingelöst: ${r.name}. Genieß es.`);
   }
+  let stickerQueue = [];
   function checkStickers() {
+    S.stickerDates ??= {};
     for (const st of STICKERS) {
-      if (!S.stickers.includes(st.id) && st.test(S)) {
-        S.stickers.push(st.id);
-        setTimeout(() => toast(`Neuer Sticker: ${st.label.replace("-<br>", "").replace("<br>", " ")}`), 2800);
+      const [c, g] = st.prog(S);
+      if (!S.stickers.includes(st.id) && c >= g) {
+        S.stickers.push(st.id); S.stickerDates[st.id] = dayKey();
+        const pts = RARITY[st.r].pts; addPoints(pts); stickerQueue.push({ st, pts });
       }
     }
+    for (const ch of CHAPTERS) {
+      S.chapters ??= [];
+      const all = STICKERS.filter((x) => x.ch === ch.id);
+      if (!S.chapters.includes(ch.id) && all.every((x) => S.stickers.includes(x.id))) {
+        S.chapters.push(ch.id); addPoints(ch.bonus); stickerQueue.push({ chapter: ch });
+      }
+    }
+    if (stickerQueue.length) setTimeout(showNextSticker, 700);
+  }
+  function showNextSticker() {
+    const dlg = $("#sticker-dialog"); if (dlg.open || !stickerQueue.length) return;
+    const n = stickerQueue.shift();
+    if (n.chapter) {
+      $("#sd-kicker").textContent = "Kapitel geschafft";
+      $("#sd-art").innerHTML = `<div class="chapter-seal">${n.chapter.name}</div>`;
+      $("#sd-name").textContent = `Alle Sticker aus „${n.chapter.name}“`;
+      $("#sd-line").textContent = "Ein ganzes Kapitel deines Albums ist voll.";
+      $("#sd-points").textContent = `+${n.chapter.bonus} Bonuspunkte`;
+    } else {
+      $("#sd-kicker").textContent = `Neuer Sticker, ${RARITY[n.st.r].name.toLowerCase()}`;
+      $("#sd-art").innerHTML = `<div class="sticker-big r${n.st.r}">${stickerSvg(n.st.id, 120)}</div>`;
+      $("#sd-name").textContent = n.st.name; $("#sd-line").textContent = n.st.line;
+      $("#sd-points").textContent = `+${n.pts} Punkte`;
+    }
+    $("#points").textContent = S.points; renderStickers();
+    dlg.showModal();
+  }
+  function nextSticker() {
+    let best = null;
+    for (const st of STICKERS) {
+      if (S.stickers.includes(st.id)) continue;
+      const [c, g] = st.prog(S); const frac = c / g;
+      if (g > 1 && c > 0 && (!best || frac > best.frac)) best = { st, c, g, frac };
+    }
+    return best;
   }
   function renderStickers() {
+    S.stickerDates ??= {};
     $("#sticker-count").textContent = `${S.stickers.length} von ${STICKERS.length}`;
-    $("#stickers").innerHTML = STICKERS.map((st, i) => {
-      const rot = [-6, 5, -3, 7, -5, 3][i % 6];
-      return S.stickers.includes(st.id)
-        ? `<div class="sticker ${st.shape}" style="background:var(--${st.bg});transform:rotate(${rot}deg)">${st.label}</div>`
-        : `<div class="sticker empty ${st.shape}">${esc(st.hint)}</div>`;
+    $("#stickers").innerHTML = CHAPTERS.map((ch) => {
+      const list = STICKERS.filter((x) => x.ch === ch.id);
+      const have = list.filter((x) => S.stickers.includes(x.id)).length;
+      return `<section class="chapter">
+        <div class="row-between"><h3>${esc(ch.name)}</h3><span class="small muted num">${have}/${list.length}</span></div>
+        <p class="small muted">${esc(ch.line)} Voll: +${ch.bonus} Punkte.</p>
+        <div class="sticker-grid">${list.map((st) => {
+          const got = S.stickers.includes(st.id);
+          const [c, g] = st.prog(S);
+          return got
+            ? `<button class="stk got r${st.r}" data-sticker="${st.id}"><span class="stk-art">${stickerSvg(st.id)}</span><span class="stk-name">${esc(st.name)}</span><span class="stk-meta">${RARITY[st.r].name}</span></button>`
+            : `<button class="stk locked" data-sticker="${st.id}"><span class="stk-art">${stickerSvg(st.id)}</span><span class="stk-name">${esc(st.hint)}</span>${g > 1 ? `<span class="stk-bar"><span style="transform:scaleX(${c / g})"></span></span><span class="stk-meta">${c} von ${g}</span>` : `<span class="stk-meta">+${RARITY[st.r].pts} Punkte</span>`}</button>`;
+        }).join("")}</div></section>`;
     }).join("");
+    const nx = nextSticker();
+    $("#next-sticker").textContent = nx ? `Nächster Sticker: „${nx.st.name}“, noch ${nx.g - nx.c} ${nx.st.id.startsWith("t") ? (nx.g - nx.c === 1 ? "Haken" : "Haken") : (nx.g - nx.c === 1 ? "Tag" : "Tage")}.` : "";
+  }
+  function showStickerInfo(id) {
+    const st = STICKERS.find((x) => x.id === id); if (!st) return;
+    const got = S.stickers.includes(id);
+    $("#sd-kicker").textContent = got ? `${RARITY[st.r].name}, gesammelt am ${fmtDay(S.stickerDates?.[id] || dayKey(), { day: "numeric", month: "long" })}` : "Noch nicht gesammelt";
+    $("#sd-art").innerHTML = `<div class="sticker-big ${got ? "r" + st.r : "locked"}">${stickerSvg(id, 120)}</div>`;
+    $("#sd-name").textContent = got ? st.name : "Ein Geheimnis";
+    $("#sd-line").textContent = got ? st.line : `So bekommst du ihn: ${st.hint}.`;
+    $("#sd-points").textContent = got ? "" : `+${RARITY[st.r].pts} Punkte beim Sammeln`;
+    $("#sticker-dialog").showModal();
   }
 
   // ---------- Verstehen ----------
@@ -1082,6 +1169,7 @@
     const l = e.target.closest("[data-later]"); if (l) return takeLater(l.dataset.later);
     const g = e.target.closest("[data-goal]"); if (g) { bumpGoal(g.dataset.goal, +g.dataset.d); checkStickers(); save(); return renderAll(); }
     const r = e.target.closest("[data-reward]"); if (r) return redeem(r.dataset.reward);
+    const sk = e.target.closest("[data-sticker]"); if (sk) return showStickerInfo(sk.dataset.sticker);
     const np = e.target.closest("[data-nope]"); if (np) { openNope = openNope === np.dataset.nope ? null : np.dataset.nope; return renderToday(); }
     const sm = e.target.closest("[data-smaller]"); if (sm) return onSmaller(sm.dataset.smaller);
     const ot = e.target.closest("[data-other]"); if (ot) return onOther(ot.dataset.other);
@@ -1153,6 +1241,8 @@
   $("#help-open").onclick = () => $("#help-dialog").showModal();
   $("#just-here").onclick = justHere;
   $("#why-close").onclick = () => $("#why-dialog").close();
+  $("#sd-close").onclick = () => $("#sticker-dialog").close();
+  $("#sticker-dialog").addEventListener("close", () => setTimeout(showNextSticker, 300));
   $("#profile-form").addEventListener("input", onProfileInput);
   $("#profile-form").addEventListener("change", onProfileInput);
   $("#profile-later").onclick = () => { S.ui.profileNudge = dayKey(); persist(); renderProfileNudge(); };

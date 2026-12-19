@@ -66,6 +66,7 @@
       </div>
       <p class="muted" id="energy-note"></p>
       <div class="bar" id="day-progress"><div class="bar-fill" id="day-bar"></div></div>
+      <a class="next-sticker small" id="next-sticker" href="#belohnungen"></a>
       <ul class="task-list" id="task-list"></ul>
       <details class="done-box" id="done-box" hidden>
         <summary id="done-summary">Erledigt für heute</summary>
@@ -212,6 +213,7 @@
 
   <section class="card" aria-labelledby="h-album">
     <div class="row-between"><h2 id="h-album">Sticker-Album</h2><span class="num muted" id="sticker-count"></span></div>
+    <p class="small muted">Jeder Sticker bringt Punkte, seltene mehr. Ist ein Kapitel voll, gibt es einen Bonus. Tipp einen Sticker an, um mehr zu sehen.</p>
     <div class="stickers" id="stickers"></div>
   </section>
 </section>
@@ -479,6 +481,15 @@ Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, w
       <button class="btn primary-btn" value="ok" type="submit" id="form-ok">Speichern</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="sticker-dialog" class="dialog sticker-dialog">
+  <p class="small muted" id="sd-kicker"></p>
+  <div id="sd-art" class="sd-art"></div>
+  <h2 id="sd-name"></h2>
+  <p id="sd-line"></p>
+  <p class="num sd-points" id="sd-points"></p>
+  <div class="dialog-actions"><button class="btn primary-btn" id="sd-close">Schön</button></div>
 </dialog>
 
 <dialog id="why-dialog" class="dialog">
