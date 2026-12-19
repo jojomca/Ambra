@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ambra – kleine Siege an schweren Tagen</title>
+<meta name="description" content="Ambra hilft dir an schweren Tagen mit sehr kleinen Aufgaben, Belohnungen und jemandem, der zuhört.">
+<meta name="theme-color" content="#F2F0EB">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpolygon points='20,2 24.5,13 36,11 28,20 36,29 24.5,27 20,38 15.5,27 4,29 12,20 4,11 15.5,13' fill='%23F0502F' stroke='%231B1D3A' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Caveat:wght@600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="page">
+
+<header class="top">
+  <a href="#heute" class="logo" aria-label="Ambra, zur Startseite">
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 24.5,13 36,11 28,20 36,29 24.5,27 20,38 15.5,27 4,29 12,20 4,11 15.5,13" fill="#F0502F" stroke="#1B1D3A" stroke-width="2.5" stroke-linejoin="round"/></svg>
+    <span>ambra<span class="dot">.</span></span>
+  </a>
+  <nav class="nav" aria-label="Hauptmenü">
+    <a href="#heute" data-tab="heute">Heute</a>
+    <a href="#woche" data-tab="woche">Woche</a>
+    <a href="#belohnungen" data-tab="belohnungen">Belohnungen</a>
+    <a href="#verstehen" data-tab="verstehen">Verstehen</a>
+    <a href="#reden" data-tab="reden">Reden</a>
+  </nav>
+  <div class="points-pill" aria-live="polite">
+    <svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12.5" fill="#fff" stroke="#1B1D3A" stroke-width="2.5"/><path d="M15 8.5l1.9 4 4.4.5-3.3 3 .9 4.3L15 18.1l-3.9 2.2.9-4.3-3.3-3 4.4-.5z" fill="#1B1D3A"/></svg>
+    <span id="points" class="mono">0</span><span class="pts-word">Punkte</span>
+  </div>
+</header>
+
+<main>
+
+<!-- HEUTE -->
+<section id="tab-heute" class="tab" data-name="heute">
+  <div class="hero">
+    <div class="hero-text">
+      <p class="date hand" id="today-date"></p>
+      <h1 id="greeting">Hallo.<br>Heute zählt jeder <mark>kleine Sieg.</mark></h1>
+      <p class="lead">Du musst heute nicht alles schaffen. Nur das Nächste. Zähneputzen zählt genauso wie alles andere.</p>
+    </div>
+  </div>
+
+  <div class="card checkin" id="checkin">
+    <h2>Wie viel Kraft hast du gerade?</h2>
+    <p class="muted">Ehrlich ist hier genau richtig. Danach richten sich deine Aufgaben.</p>
+    <div class="energy-row" role="group" aria-label="Energie heute">
+      <button class="btn energy" data-energy="1"><span class="emoji-dot" style="background:#C9B8FF"></span>Fast keine</button>
+      <button class="btn energy" data-energy="2"><span class="emoji-dot" style="background:#8FD9B6"></span>Ein bisschen</button>
+      <button class="btn energy" data-energy="3"><span class="emoji-dot" style="background:#FFD23F"></span>Geht ganz gut</button>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <section class="card white tasks-card" aria-labelledby="h-tasks">
+      <div class="row-between">
+        <h2 id="h-tasks">Heute</h2>
+        <span class="mono" id="task-count"></span>
+      </div>
+      <p class="muted" id="energy-note"></p>
+      <div class="bar"><div class="bar-fill" id="day-bar"></div></div>
+      <ul class="task-list" id="task-list"></ul>
+      <div class="task-actions">
+        <button class="btn dashed" id="more-task">Noch eine kleine Sache</button>
+        <button class="btn dashed" id="add-task">Eigene Aufgabe</button>
+        <button class="btn ghost" id="change-energy">Kraft neu einschätzen</button>
+      </div>
+    </section>
+
+    <section class="card accent why-card" aria-labelledby="h-why">
+      <span class="chip mono">WARUM DAS HILFT</span>
+      <h2 id="h-why">Erst machen, dann kommt die Kraft</h2>
+      <p id="why-text">Bei Depression wartet man oft auf Motivation, die nicht kommt. Forschung zur Verhaltensaktivierung zeigt, dass es meist andersherum läuft: Eine winzige Handlung kommt zuerst, das bessere Gefühl danach.</p>
+      <a class="btn dark-btn" href="#verstehen">Mehr verstehen</a>
+    </section>
+  </div>
+
+  <div class="card dark week-card">
+      <span class="label mono">DIESE WOCHE</span>
+      <div class="big-row"><span class="big" id="days-count">0</span><span class="big-sub">Tage mit einem kleinen Sieg</span></div>
+      <div class="week-dots" id="week-dots"></div>
+      <p class="small" id="week-note">Kein Tag geht verloren. Jeder Tag mit einem Haken zählt, egal wann.</p>
+    </div>
+
+</section>
+
+<!-- WOCHE -->
+<section id="tab-woche" class="tab" data-name="woche" hidden>
+  <div class="section-head">
+    <h1>Wochenziele</h1>
+    <p class="lead">Drei kleine Ziele für die Woche. Es ist egal, an welchen Tagen du sie schaffst. Montag fängt alles freundlich neu an.</p>
+  </div>
+  <div class="card lavender">
+    <div class="row-between"><h2>Diese Woche</h2><span class="mono" id="kw"></span></div>
+    <div id="week-goals"></div>
+    <p class="hand bonus-note" id="week-bonus"></p>
+    <button class="btn dashed" id="add-goal">Eigenes Wochenziel</button>
+  </div>
+</section>
+
+<!-- BELOHNUNGEN -->
+<section id="tab-belohnungen" class="tab" data-name="belohnungen" hidden>
+  <div class="section-head">
+    <h1>Belohnungen</h1>
+    <p class="lead">Punkte sammeln und einlösen. Am schönsten ist es, wenn ihr die Belohnungen zusammen festlegt, zum Beispiel mit deinem Partner oder einer Freundin.</p>
+  </div>
+  <div class="next-wrap">
+    <span id="next-label"></span>
+    <div class="bar yellow"><div class="bar-fill" id="next-bar"></div></div>
+  </div>
+  <div class="reward-grid" id="reward-grid"></div>
+  <button class="btn dashed" id="add-reward">Eigene Belohnung</button>
+
+  <section class="card dark album" aria-labelledby="h-album">
+    <div class="row-between"><h2 id="h-album">Sticker-Album</h2><span class="mono" id="sticker-count"></span></div>
+    <div class="stickers" id="stickers"></div>
+  </section>
+</section>
+
+<!-- VERSTEHEN -->
+<section id="tab-verstehen" class="tab" data-name="verstehen" hidden>
+  <div class="section-head">
+    <h1>Verstehen, was gerade passiert</h1>
+    <p class="lead">Kurze Erklärungen in einfacher Sprache. Für dich, und gern auch für Menschen, die dich unterstützen wollen.</p>
+  </div>
+  <div class="learn-list" id="learn-list"></div>
+  <p class="disclaimer">Ambra ersetzt keine Therapie und keine ärztliche Behandlung. Wenn es dir seit mehr als zwei Wochen fast jeden Tag schlecht geht, sprich mit deiner Hausarztpraxis oder einer Psychotherapeutin. In Deutschland vermittelt die 116117 Termine.</p>
+</section>
+
+<!-- REDEN -->
+<section id="tab-reden" class="tab" data-name="reden" hidden>
+  <div class="section-head">
+    <h1>Reden</h1>
+    <p class="lead">Schreib einfach, wie es dir geht. Ambra hört zu, versucht zu verstehen und schlägt höchstens einen winzigen Schritt vor.</p>
+  </div>
+  <div class="card white chat-card">
+    <div class="chat-log" id="chat-log" aria-live="polite"></div>
+    <form class="chat-form" id="chat-form">
+      <label for="chat-input" class="sr-only">Deine Nachricht</label>
+      <textarea id="chat-input" rows="2" maxlength="1500" placeholder="Heute ist es schwer, weil …"></textarea>
+      <button class="btn dark-btn" type="submit" id="chat-send">Senden</button>
+    </form>
+    <p class="small muted">Ambra ist eine KI, keine Therapeutin. Der Chat wird nicht gespeichert und ist weg, wenn du die Seite schließt.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <button class="help-link" id="help-open">Mir geht es gerade sehr schlecht</button>
+  <p class="hand">gebaut mit Liebe, für schwere Tage.</p>
+</footer>
+</div>
+
+<!-- Bottom nav fürs Handy -->
+<nav class="bottom-nav" aria-label="Menü">
+  <a href="#heute" data-tab="heute">Heute</a>
+  <a href="#woche" data-tab="woche">Woche</a>
+  <a href="#belohnungen" data-tab="belohnungen">Punkte</a>
+  <a href="#verstehen" data-tab="verstehen">Verstehen</a>
+  <a href="#reden" data-tab="reden">Reden</a>
+</nav>
+
+<!-- Krisenhilfe -->
+<dialog id="help-dialog" class="dialog">
+  <h2>Du bist nicht allein.</h2>
+  <p>Wenn du gerade daran denkst, dir etwas anzutun, oder nicht mehr weiterweißt, ruf bitte jetzt an. Es ist kostenlos und rund um die Uhr erreichbar.</p>
+  <a class="btn call" href="tel:08001110111">Telefonseelsorge 0800 111 0 111</a>
+  <a class="btn call alt" href="tel:08001110222">Telefonseelsorge 0800 111 0 222</a>
+  <a class="btn call red" href="tel:112">Notruf 112 bei akuter Gefahr</a>
+  <p class="small">In Italien: Telefono Amico 02 2327 2327. In ganz Europa erreichst du den Notruf über die 112.</p>
+  <p class="small">Wenn du kannst, schreib oder ruf auch jemanden an, dem du vertraust.</p>
+  <button class="btn ghost" id="help-close">Schließen</button>
+</dialog>
+
+<!-- Eingabe-Dialog -->
+<dialog id="form-dialog" class="dialog">
+  <form method="dialog" id="form-inner">
+    <h2 id="form-title"></h2>
+    <div id="form-fields"></div>
+    <div class="dialog-actions">
+      <button class="btn ghost" value="cancel" type="submit">Abbrechen</button>
+      <button class="btn dark-btn" value="ok" type="submit" id="form-ok">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
