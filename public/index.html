@@ -181,19 +181,23 @@
 <section id="tab-tagebuch" class="tab" data-name="tagebuch" hidden>
   <div class="section-head">
     <h1>Tagebuch</h1>
-    <p class="lead">Jeden Tag eine neue Seite. Ein Wort reicht. Alles bleibt nur auf deinem Gerät.</p>
+    <p class="lead">Schreib so viel oder so wenig, wie du magst. Ein Wort ist genug. Was du hier schreibst, bleibt auf deinem Gerät und liest niemand außer dir.</p>
   </div>
   <div class="card">
-    <h2 id="diary-date"></h2>
+    <p class="date" id="diary-date"></p>
     <label for="diary-text" class="diary-q" id="diary-prompt"></label>
-    <textarea id="diary-text" class="field" rows="6" maxlength="4000" placeholder="Heute …"></textarea>
+    <textarea id="diary-text" class="field" rows="6" maxlength="4000" placeholder="Was dir gerade einfällt …"></textarea>
     <div class="row-between">
-      <button class="btn ghost" id="diary-other">Andere Frage</button>
+      <div class="row-gap">
+        <button class="btn primary-btn" id="diary-save">Speichern</button>
+        <button class="btn ghost" id="diary-other">Andere Frage</button>
+      </div>
       <span class="small muted" id="diary-saved" aria-live="polite"></span>
     </div>
+    <p class="small muted">Mit „Speichern“ oder „Andere Frage“ wird dein Text als Eintrag abgelegt, und das Feld ist wieder frei.</p>
   </div>
   <div class="card">
-    <h2>Frühere Tage</h2>
+    <h2>Deine Einträge</h2>
     <div id="diary-list" class="diary-list"></div>
   </div>
 </section>

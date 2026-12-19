@@ -127,17 +127,33 @@
 
   const PRAISE = ["Geschafft. Das zählt.", "Ein kleiner Sieg. Gut gemacht.", "Das war nicht nichts. Das war etwas.", "Schritt für Schritt. Genau so.", "Stark. Wirklich.", "Du hast etwas für dich getan."];
 
+  // Fragen fürs Tagebuch: kurz, freundlich, ohne Druck. Bewusst gemischt aus
+  // Rückblick, kleinen Lichtblicken, Gefühlen benennen, Selbstmitgefühl und einem Blick nach vorn.
   const DIARY_PROMPTS = [
-    "Wie war dein Tag, in ein paar Worten?",
-    "Was war heute ein kleines bisschen leichter?",
+    "Wie war dein Tag? Drei Wörter reichen.",
+    "Was war heute ein kleines bisschen leichter als gestern?",
     "Was hat dir heute gefehlt?",
-    "Was hast du heute geschafft, auch wenn es klein war?",
-    "Worüber denkst du gerade nach?",
-    "Was würdest du einer Freundin sagen, der es so geht wie dir heute?",
-    "Gab es heute einen Moment, der okay war?",
-    "Was möchtest du morgen ein bisschen anders machen?",
+    "Was hast du heute geschafft, auch wenn es sich nicht danach anfühlt?",
+    "Was geht dir gerade durch den Kopf?",
+    "Was würdest du einer guten Freundin sagen, wenn es ihr heute so ginge wie dir?",
+    "Gab es heute einen Moment, der okay war? Wie sah er aus?",
     "Was hat dich heute Kraft gekostet?",
-    "Wofür bist du heute, trotz allem, ein wenig dankbar?",
+    "Wofür bist du heute, trotz allem, ein kleines bisschen dankbar?",
+    "Wie fühlt sich dein Körper gerade an?",
+    "Welches Gefühl war heute am lautesten? Gib ihm einen Namen.",
+    "Mit wem hast du heute gesprochen, und wie war das?",
+    "Was hat dich heute zum Lächeln gebracht, wenn auch nur kurz?",
+    "Was hast du heute für dich getan?",
+    "Was möchtest du heute Abend loslassen?",
+    "Worauf freust du dich, auch wenn es etwas Kleines ist?",
+    "Was hättest du heute gebraucht, und wer oder was könnte es dir geben?",
+    "Was hast du heute gesehen, gehört oder gerochen, das schön war?",
+    "Was ist gerade schwer? Du musst es nicht lösen, nur aufschreiben.",
+    "Welche kleine Sache möchtest du morgen ausprobieren?",
+    "Was hat dir früher Freude gemacht, und was davon fehlt dir?",
+    "Was würdest du dir selbst gern sagen, wenn du ganz freundlich mit dir wärst?",
+    "Was hat heute nicht geklappt? Und was sagt das über den Tag, nicht über dich?",
+    "Wenn heute eine Farbe wäre, welche, und warum?",
   ];
 
   const OWN_IDEAS = ["Haare kämmen", "Kerze anzünden", "Mama anrufen", "Mit dem Hund raus", "Ein Kapitel lesen", "Eine Rechnung bezahlen", "Bettdecke aufschütteln"];
@@ -217,6 +233,11 @@
     s.rewards.forEach((r) => { if (!/^s\d$/.test(r.bg || "")) r.bg = "s5"; const d = DEFAULT_REWARDS.find((x) => x.id === r.id); if (d) r.cost = d.cost; });
     s.customGoals ??= []; s.customDaily ??= []; s.week ??= null; s.diary ??= {}; s.share ??= null; s.ui ??= {};
     s.profile ??= {}; s.sport ??= null;
+    const nd = new Date(); const tk = `${nd.getFullYear()}-${String(nd.getMonth() + 1).padStart(2, "0")}-${String(nd.getDate()).padStart(2, "0")}`;
+    Object.keys(s.diary || {}).forEach((k) => {
+      const d = s.diary[k]; d.entries ??= [];
+      if (k !== tk && (d.text || "").trim()) { d.entries.push({ q: d.q || "", text: d.text, at: new Date(k + "T12:00:00").getTime() }); d.text = ""; }
+    });
     s.hidden ??= []; s.again ??= { 1: [], 2: [], 3: [] }; s.seenRewards ??= []; s.dismissedSuggest ??= [];
     s.goalTemplates ??= [...DEFAULT_GOALS, ...s.customGoals].map((g) => ({ ...g }));
     return s;
@@ -490,7 +511,7 @@
   const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
   function diarySuggestions() {
     const d = today(); if (!d) return [];
-    const recent = Object.keys(S.diary).sort().reverse().slice(0, 7).map((k) => S.diary[k].text || "").join(" \n ");
+    const recent = Object.keys(S.diary).sort().reverse().slice(0, 7).map(diaryTexts).join(" \n ");
     if (!recent.trim()) return [];
     const out = [];
     for (const r of DIARY_RULES) {
@@ -770,49 +791,82 @@
   }
 
   // ---------- Tagebuch ----------
+  // Pro Tag beliebig viele Einträge. Das Feld ist ein Entwurf; „Speichern“ oder „Andere Frage“
+  // legt ihn als Eintrag ab und leert das Feld.
+  const diaryDay = (k) => (S.diary[k] ??= { q: "", text: "", entries: [] });
   function promptFor(k) {
-    const entry = S.diary[k];
-    if (entry && entry.q) return entry.q;
+    const d = S.diary[k];
+    if (d && d.q) return d.q;
     const n = Math.floor(fromKey(k).getTime() / 86400000);
     return DIARY_PROMPTS[n % DIARY_PROMPTS.length];
   }
+  const diaryTexts = (k) => { const d = S.diary[k]; return d ? [...(d.entries || []).map((e) => e.text), d.text || ""].join(" \n ") : ""; };
   let diaryTimer;
   function renderDiary() {
-    const k = dayKey();
+    const k = dayKey(); const d = S.diary[k];
     $("#diary-date").textContent = fmtDay(k);
     $("#diary-prompt").textContent = promptFor(k);
     const ta = $("#diary-text");
-    if (document.activeElement !== ta) ta.value = (S.diary[k] && S.diary[k].text) || "";
-    $("#diary-saved").textContent = S.diary[k] && S.diary[k].text ? "Gespeichert" : "";
-    const keys = Object.keys(S.diary).filter((x) => x !== k && S.diary[x].text).sort().reverse();
-    $("#diary-list").innerHTML = keys.length ? keys.map((x) => {
+    if (document.activeElement !== ta) ta.value = (d && d.text) || "";
+    $("#diary-saved").textContent = d && (d.text || "").trim() ? "Entwurf gesichert" : "";
+    const days = Object.keys(S.diary).filter((x) => (S.diary[x].entries || []).length).sort().reverse();
+    $("#diary-list").innerHTML = days.length ? days.map((x) => {
       const e = S.days[x] && S.days[x].energy;
-      return `<article class="diary-entry">
-        <div class="d-head">${e ? `<span class="e-dot e${e}" role="img" aria-label="${ENERGY_NAME[e]}"></span>` : ""}${esc(fmtDay(x))}</div>
-        <div class="d-q">${esc(S.diary[x].q || "")}</div>
-        <div class="d-text">${esc(S.diary[x].text)}</div>
+      const items = S.diary[x].entries.map((en, i) => ({ en, i })).reverse();
+      return `<article class="diary-day">
+        <div class="d-head">${e ? `<span class="e-dot e${e}" role="img" aria-label="${ENERGY_NAME[e]}"></span>` : ""}${x === k ? "Heute" : esc(fmtDay(x))}</div>
+        ${items.map(({ en, i }) => `<div class="diary-entry">
+          ${en.q ? `<div class="d-q">${esc(en.q)}</div>` : ""}
+          <div class="d-text">${esc(en.text)}</div>
+          <div class="d-foot"><span class="small muted">${new Date(en.at).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</span><button class="link-btn" data-diary-del="${x}|${i}">Löschen</button></div>
+        </div>`).join("")}
       </article>`;
-    }).join("") : '<p class="muted small">Hier erscheinen deine früheren Einträge.</p>';
+    }).join("") : '<p class="muted small">Hier erscheinen deine Einträge, sobald du einen speicherst.</p>';
+  }
+  function rewardDiary(k) {
+    const d = diaryDay(k);
+    if (!d.rewarded) {
+      d.rewarded = true; addPoints(5); S.flags.diary = true; checkStickers();
+      $("#points").textContent = S.points; renderStickers(); renderRewards();
+      return true;
+    }
+    return false;
   }
   function onDiaryInput() {
-    const k = dayKey(); const text = $("#diary-text").value;
-    S.diary[k] = { ...(S.diary[k] || {}), q: promptFor(k), text };
-    $("#diary-saved").textContent = "Speichert …";
+    const k = dayKey(); const d = diaryDay(k);
+    d.q = promptFor(k); d.text = $("#diary-text").value;
+    $("#diary-saved").textContent = "Wird gesichert …";
     clearTimeout(diaryTimer);
-    diaryTimer = setTimeout(() => {
-      if (text.trim() && !S.diary[k].rewarded) {
-        S.diary[k].rewarded = true; addPoints(5); S.flags.diary = true; checkStickers();
-        toast("Ein paar Worte für dich. +5");
-        $("#points").textContent = S.points; renderStickers(); renderRewards();
-      }
-      persist(); $("#diary-saved").textContent = "Gespeichert";
-    }, 700);
+    diaryTimer = setTimeout(() => { persist(); $("#diary-saved").textContent = d.text.trim() ? "Entwurf gesichert" : ""; }, 600);
+  }
+  function commitDiary() {
+    const k = dayKey(); const d = diaryDay(k);
+    const text = $("#diary-text").value.trim();
+    if (!text) return false;
+    d.entries.push({ q: promptFor(k), text, at: Date.now() });
+    d.text = ""; $("#diary-text").value = "";
+    const got = rewardDiary(k);
+    toast(got ? "Gespeichert. Ein paar Worte für dich. +5" : "Gespeichert.");
+    return true;
+  }
+  function nextPrompt() {
+    const k = dayKey(); const cur = promptFor(k);
+    const used = new Set((S.diary[k]?.entries || []).map((e) => e.q));
+    const pool = DIARY_PROMPTS.filter((p) => p !== cur && !used.has(p));
+    diaryDay(k).q = shuffle(pool.length ? pool : DIARY_PROMPTS.filter((p) => p !== cur))[0];
+  }
+  function saveDiary() {
+    if (!commitDiary()) { toast("Schreib zuerst ein paar Worte. Ein einziges reicht."); $("#diary-text").focus(); return; }
+    nextPrompt(); persist(); renderDiary(); renderSuggest(); $("#diary-prompt-mini").textContent = promptFor(dayKey());
   }
   function otherPrompt() {
-    const k = dayKey(); const cur = promptFor(k);
-    const next = shuffle(DIARY_PROMPTS.filter((p) => p !== cur))[0];
-    S.diary[k] = { ...(S.diary[k] || { text: "" }), q: next };
-    persist(); renderDiary(); $("#diary-prompt-mini").textContent = next;
+    commitDiary(); nextPrompt(); persist(); renderDiary(); renderSuggest(); $("#diary-prompt-mini").textContent = promptFor(dayKey());
+  }
+  async function deleteDiary(ref) {
+    const [k, i] = ref.split("|"); const d = S.diary[k]; if (!d || !d.entries[+i]) return;
+    const ok = await ask("Eintrag löschen?", [{ type: "note", label: "Der Eintrag ist danach endgültig weg." }], "Löschen");
+    if (!ok) return;
+    d.entries.splice(+i, 1); persist(); renderDiary();
   }
 
   // ---------- Belohnungen und Sticker ----------
@@ -1184,6 +1238,7 @@
     const g = e.target.closest("[data-goal]"); if (g) { bumpGoal(g.dataset.goal, +g.dataset.d); checkStickers(); save(); return renderAll(); }
     const r = e.target.closest("[data-reward]"); if (r) return redeem(r.dataset.reward);
     const sk = e.target.closest("[data-sticker]"); if (sk) return showStickerInfo(sk.dataset.sticker);
+    const dd = e.target.closest("[data-diary-del]"); if (dd) return deleteDiary(dd.dataset.diaryDel);
     const np = e.target.closest("[data-nope]"); if (np) { openNope = openNope === np.dataset.nope ? null : np.dataset.nope; return renderToday(); }
     const sm = e.target.closest("[data-smaller]"); if (sm) return onSmaller(sm.dataset.smaller);
     const ot = e.target.closest("[data-other]"); if (ot) return onOther(ot.dataset.other);
@@ -1243,6 +1298,7 @@
   };
   $("#diary-text").addEventListener("input", onDiaryInput);
   $("#diary-other").onclick = otherPrompt;
+  $("#diary-save").onclick = saveDiary;
   $("#copy-prompt").onclick = copyPrompt;
   $("#share-create").onclick = createShare;
   $("#share-copy").onclick = async () => toast((await copyText(shareLink(), $("#share-url"))) ? "Link kopiert." : "Bitte den Link markieren und kopieren.");
