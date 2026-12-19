@@ -1,6 +1,6 @@
 // Ambra Service Worker: macht die Seite installierbar und offline nutzbar.
 // Seiten und Code kommen zuerst aus dem Netz (damit Updates sofort da sind), sonst aus dem Cache.
-const CACHE = "ambra-v7";
+const CACHE = "ambra-v8";
 const CORE = ["/", "/index.html", "/style.css", "/app.js", "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {

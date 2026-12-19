@@ -211,9 +211,16 @@
   <div class="reward-grid" id="reward-grid"></div>
   <button class="btn dashed" id="add-reward">Eigene Belohnung</button>
 
+  <details class="card why-box points-info">
+    <summary>So funktionieren Punkte</summary>
+    <p class="small">Punkte gibt es für Mühe, nicht für Menge. Kleine Aufgaben bringen 5 Punkte, mittlere 10, größere bis zu 30. Dinge, die dir ohnehin Freude machen, bringen nur 5, denn feste Belohnungen für etwas, das schon Spaß macht, können die eigene Lust darauf mindern. Das zeigt eine Auswertung von 128 Studien (<a href="https://pubmed.ncbi.nlm.nih.gov/10589297/" target="_blank" rel="noopener">Deci, Koestner und Ryan, 1999</a>). Ehrliches Lob wirkte dort dagegen positiv.</p>
+    <p class="small">Pro Tag gibt es höchstens 80 Punkte. So bleibt eine Belohnung etwas Besonderes. Die erste ist nach einem guten Tag erreichbar, die großen nach ein bis zwei Wochen. Sticker und Herzen bringen keine Punkte. Sie sind Anerkennung, keine Währung.</p>
+    <p class="small">Punkte und Sticker allein machen eine App nicht wirksamer, das hat eine Meta-Analyse zu Apps gegen Depression gezeigt (<a href="https://pubmed.ncbi.nlm.nih.gov/34847058/" target="_blank" rel="noopener">Six u. a., 2021</a>). Deshalb zählen bei Ambra die echten Belohnungen, die du dir selbst aussuchst oder geschenkt bekommst.</p>
+  </details>
+
   <section class="card" aria-labelledby="h-album">
     <div class="row-between"><h2 id="h-album">Sticker-Album</h2><span class="num muted" id="sticker-count"></span></div>
-    <p class="small muted">Jeder Sticker bringt Punkte, seltene mehr. Ist ein Kapitel voll, gibt es einen Bonus. Tipp einen Sticker an, um mehr zu sehen.</p>
+    <p class="small muted">Sticker erinnern dich an das, was du geschafft hast. Sie bringen keine Punkte, damit Punkte etwas wert bleiben. Tipp einen Sticker an, um mehr zu sehen.</p>
     <div class="stickers" id="stickers"></div>
   </section>
 </section>
@@ -434,7 +441,7 @@ Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, w
     <input id="gift-name" class="field" maxlength="60" placeholder="zum Beispiel Ich koche dein Lieblingsessen">
     <label for="gift-cost" class="field-label">Wie viele Punkte?</label>
     <select id="gift-cost" class="field">
-      <option value="60">60 Punkte, eine Kleinigkeit</option>
+      <option value="50">50 Punkte, eine Kleinigkeit</option>
       <option value="150" selected>150 Punkte</option>
       <option value="300">300 Punkte</option>
       <option value="600">600 Punkte, etwas Großes</option>

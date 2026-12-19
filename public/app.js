@@ -71,10 +71,10 @@
   ];
 
   const DEFAULT_REWARDS = [
-    { id: "r-snack", name: "Dein Lieblingssnack", desc: "Einfach so, weil du ihn dir verdient hast.", cost: 60, bg: "s1" },
-    { id: "r-serie", name: "Eine Folge ohne schlechtes Gewissen", desc: "Deine Serie, eine Decke, keine Gedanken an To-dos.", cost: 100, bg: "s2" },
-    { id: "r-kochen", name: "Jemand kocht für dich", desc: "Mach das mit deinem Menschen aus.", cost: 250, bg: "s5" },
-    { id: "r-ausflug", name: "Ein kleiner Ausflug, du wählst", desc: "Café, Park, Museum. Was dir guttut.", cost: 500, bg: "s4" },
+    { id: "r-snack", name: "Dein Lieblingssnack", desc: "Einfach so, weil du ihn dir verdient hast.", cost: 50, bg: "s1" },
+    { id: "r-serie", name: "Eine Folge ohne schlechtes Gewissen", desc: "Deine Serie, eine Decke, keine Gedanken an To-dos.", cost: 120, bg: "s2" },
+    { id: "r-kochen", name: "Jemand kocht für dich", desc: "Mach das mit deinem Menschen aus.", cost: 300, bg: "s5" },
+    { id: "r-ausflug", name: "Ein kleiner Ausflug, du wählst", desc: "Café, Park, Museum. Was dir guttut.", cost: 600, bg: "s4" },
   ];
 
   // ---------- Sticker: drei Kapitel, eigene Illustrationen, Fortschritt bis zum nächsten ----------
@@ -98,11 +98,11 @@
     d30: '<path d="M26 54l3-34h6l3 34z" class="f1"/><path d="M27.5 38h9M28.5 28h7" class="s3"/><rect x="25" y="12" width="14" height="8" rx="2" class="f3"/><path d="M32 8l-5 4h10z" class="f4"/><path d="M39 16l18-6v12zM25 16L7 10v12z" class="f2o"/><path d="M14 54h36" class="s4"/>',
   };
   const CHAPTERS = [
-    { id: "c1", name: "Ankommen", line: "Die ersten Schritte. Jeder davon zählt.", bonus: 100 },
-    { id: "c2", name: "Dranbleiben", line: "Kleine Dinge, die du immer wieder tust.", bonus: 150 },
-    { id: "c3", name: "Aufblühen", line: "Für alles, was mit der Zeit wächst.", bonus: 250 },
+    { id: "c1", name: "Ankommen", line: "Die ersten Schritte. Jeder davon zählt.", bonus: 50 },
+    { id: "c2", name: "Dranbleiben", line: "Kleine Dinge, die du immer wieder tust.", bonus: 75 },
+    { id: "c3", name: "Aufblühen", line: "Für alles, was mit der Zeit wächst.", bonus: 100 },
   ];
-  const RARITY = { 1: { name: "Häufig", pts: 20 }, 2: { name: "Selten", pts: 40 }, 3: { name: "Besonders", pts: 80 } };
+  const RARITY = { 1: { name: "Häufig" }, 2: { name: "Selten" }, 3: { name: "Besonders" } };
   const flag = (k) => (s) => [s.flags[k] ? 1 : 0, 1];
   const STICKERS = [
     { id: "first", ch: "c1", r: 1, name: "Der erste Haken", line: "Hier fängt alles an.", hint: "Hak eine Aufgabe ab", prog: (s) => [Math.min(s.totalDone, 1), 1] },
@@ -214,7 +214,7 @@
     s = s && typeof s === "object" ? s : {};
     s.points ??= 0; s.totalDone ??= 0; s.days ??= {}; s.flags ??= {}; s.stickers ??= [];
     s.rewards ??= DEFAULT_REWARDS.map((r) => ({ ...r }));
-    s.rewards.forEach((r) => { if (!/^s\d$/.test(r.bg || "")) r.bg = "s5"; });
+    s.rewards.forEach((r) => { if (!/^s\d$/.test(r.bg || "")) r.bg = "s5"; const d = DEFAULT_REWARDS.find((x) => x.id === r.id); if (d) r.cost = d.cost; });
     s.customGoals ??= []; s.customDaily ??= []; s.week ??= null; s.diary ??= {}; s.share ??= null; s.ui ??= {};
     s.profile ??= {}; s.sport ??= null;
     s.hidden ??= []; s.again ??= { 1: [], 2: [], 3: [] }; s.seenRewards ??= []; s.dismissedSuggest ??= [];
@@ -248,6 +248,18 @@
   function toast(msg) {
     const el = $("#toast"); el.textContent = msg; el.classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+  // Punkte nach Aufwand, nicht nach Menge. Siehe „So funktionieren Punkte“ bei Belohnungen.
+  const DAILY_CAP = 80;
+  function ptsFor(t) {
+    if (t.here) return 5;
+    if (t.big) return t.tag === "Hilfe" ? 30 : 25;
+    if (t.sportId || /^r-/.test(t.id)) return 20;
+    if (t.goalId) return 10;
+    if (t.fun || t.tag === "Freude") return 5;
+    if (t.custom) return 10;
+    if (t.id === "aufstehen") return 10;
+    return { 1: 5, 2: 10, 3: 15 }[t.level] || 5;
   }
   function addPoints(n) {
     S.points = Math.max(0, S.points + n);
@@ -318,7 +330,9 @@
     const d = today(); const t = d && d.tasks.find((x) => x.id === id); if (!t) return;
     t.done = !t.done;
     if (t.done) {
-      addPoints(t.pts); S.totalDone++;
+      const room = Math.max(0, DAILY_CAP - (d.earned || 0));
+      t.earned = Math.min(ptsFor(t), room); d.earned = (d.earned || 0) + t.earned;
+      if (t.earned) addPoints(t.earned); S.totalDone++;
       if (["zaehne", "aufstehen"].includes(t.id)) S.flags[t.id] = true;
       if (t.custom) S.flags.own = true;
       if (t.big) S.flags.big = true;
@@ -327,9 +341,9 @@
       if (t.fun) bumpGoal("g-spass");
       if (t.goalId) bumpGoal(t.goalId);
       if (t.sportId) { ensureSport(); const it = S.sport.items.find((x) => x.id === t.sportId); if (it && !it.done) { it.done = true; S.flags.sport = true; } }
-      toast(PRAISE[Math.floor(Math.random() * PRAISE.length)] + ` +${t.pts}`);
+      toast(t.earned ? PRAISE[Math.floor(Math.random() * PRAISE.length)] + ` +${t.earned}` : "Geschafft. Für heute sind alle Punkte gesammelt, das hier ist einfach für dich.");
     } else {
-      addPoints(-t.pts); S.totalDone = Math.max(0, S.totalDone - 1);
+      const back = t.earned ?? ptsFor(t); addPoints(-back); d.earned = Math.max(0, (d.earned || 0) - back); t.earned = 0; S.totalDone = Math.max(0, S.totalDone - 1);
       if (t.goalId) bumpGoal(t.goalId, -1);
     }
     checkStickers(); save(); renderAll();
@@ -421,7 +435,7 @@
         <span class="box">${t.done ? checkSvg : ""}</span>
         <span class="txt"><span class="name">${esc(t.name)}</span>${t.hint ? `<span class="hint">${esc(t.hint)}</span>` : ""}</span>
         <span class="tag">${esc(t.tag)}</span>
-        <span class="pts">+${t.pts}</span>
+        <span class="pts">+${t.done ? (t.earned ?? ptsFor(t)) : ptsFor(t)}</span>
       </button><div class="side-btns">${t.here ? "" : `<button class="why-btn" data-why="${esc(t.tag)}" aria-label="Warum hilft das?">${bulbSvg}</button>`}${t.here || t.done ? "" : `<button class="why-btn nope-btn ${openNope === t.id ? "on" : ""}" data-nope="${esc(t.id)}" aria-expanded="${openNope === t.id}" aria-label="Passt gerade nicht">${xSvg}</button>`}</div></div>
       ${t.here ? "" : t.done
         ? `<div class="task-more"><button class="link-btn ${again.has(t.id) ? "on" : ""}" data-again="${esc(t.id)}" aria-pressed="${again.has(t.id)}">${again.has(t.id) ? "Kommt an ähnlichen Tagen wieder" : "Würde ich wieder machen"}</button></div>`
@@ -440,7 +454,7 @@
 
     $("#later-list").innerHTML = LATER.map((l) => {
       const taken = d.tasks.some((t) => t.id === l.id);
-      return `<li class="later-item"><span>${esc(l.name)} <span class="muted small">+${l.pts}</span></span>
+      return `<li class="later-item"><span>${esc(l.name)} <span class="muted small">+${ptsFor({ ...l, big: true })}</span></span>
         <button class="btn" data-later="${esc(l.id)}" ${taken ? "disabled" : ""}>${taken ? "Dabei" : "Heute dazu"}</button></li>`;
     }).join("");
   }
@@ -548,7 +562,7 @@
     if (q.type === "multi") S.profile[q.id] = [...document.querySelectorAll(`input[name="${q.id}"]:checked`)].map((x) => x.value);
     else S.profile[q.id] = el.value;
     const first = !S.flags.profile && answered() >= 3;
-    if (first) { S.flags.profile = true; addPoints(20); checkStickers(); toast("Danke, dass du Ambra etwas über dich erzählst. +20"); $("#points").textContent = S.points; }
+    if (first) { S.flags.profile = true; checkStickers(); toast("Danke, dass du Ambra etwas über dich erzählst."); }
     persist(); renderProfileProgress();
   }
   function renderProfileNudge() {
@@ -610,8 +624,8 @@
   }
   function sportDone(id, val = true) {
     ensureSport(); const it = S.sport.items.find((x) => x.id === id); if (!it || it.done === val) return;
-    it.done = val; addPoints(val ? 30 : -30);
-    if (val) { S.flags.sport = true; checkStickers(); toast("Bewegung geschafft. +30"); }
+    it.done = val; addPoints(val ? 20 : -20);
+    if (val) { S.flags.sport = true; checkStickers(); toast("Bewegung geschafft. +20"); }
     save(); renderAll();
   }
   function sportToToday(id) {
@@ -680,12 +694,12 @@
     const before = g.count;
     g.count = Math.max(0, Math.min(g.target, g.count + delta));
     if (g.count === g.target && before < g.target && !g.rewarded) {
-      g.rewarded = true; addPoints(50); S.flags.goal = true;
-      toast(`Wochenziel geschafft: ${g.name}. +50`);
+      g.rewarded = true; addPoints(20); S.flags.goal = true;
+      toast(`Wochenziel geschafft: ${g.name}. +20`);
     }
     if (!S.week.allBonus && S.week.goals.every((x) => x.count >= x.target)) {
-      S.week.allBonus = true; addPoints(100);
-      setTimeout(() => toast("Alle Wochenziele geschafft. +100 Bonus"), 2700);
+      S.week.allBonus = true; addPoints(30);
+      setTimeout(() => toast("Alle Wochenziele geschafft. +30 Bonus"), 2700);
     }
   }
   function renderWeek() {
@@ -703,7 +717,7 @@
           <button class="link-btn" data-del-goal="${esc(g.id)}">Entfernen</button>
         </div>
       </div>`).join("");
-    $("#week-bonus").textContent = S.week.allBonus ? "Alle geschafft. Was für eine Woche." : "Jedes Ziel bringt 50 Punkte, alle zusammen noch 100 obendrauf.";
+    $("#week-bonus").textContent = S.week.allBonus ? "Alle geschafft. Was für eine Woche." : "Jedes Ziel bringt 20 Punkte, alle zusammen noch 30 obendrauf.";
     renderCalendar();
   }
   const tage = (n) => `${n} ${n === 1 ? "Tag" : "Tage"}`;
@@ -787,8 +801,8 @@
     clearTimeout(diaryTimer);
     diaryTimer = setTimeout(() => {
       if (text.trim() && !S.diary[k].rewarded) {
-        S.diary[k].rewarded = true; addPoints(10); S.flags.diary = true; checkStickers();
-        toast("Ein paar Worte für dich. +10");
+        S.diary[k].rewarded = true; addPoints(5); S.flags.diary = true; checkStickers();
+        toast("Ein paar Worte für dich. +5");
         $("#points").textContent = S.points; renderStickers(); renderRewards();
       }
       persist(); $("#diary-saved").textContent = "Gespeichert";
@@ -834,7 +848,7 @@
       const [c, g] = st.prog(S);
       if (!S.stickers.includes(st.id) && c >= g) {
         S.stickers.push(st.id); S.stickerDates[st.id] = dayKey();
-        const pts = RARITY[st.r].pts; addPoints(pts); stickerQueue.push({ st, pts });
+        stickerQueue.push({ st });
       }
     }
     for (const ch of CHAPTERS) {
@@ -854,12 +868,12 @@
       $("#sd-art").innerHTML = `<div class="chapter-seal">${n.chapter.name}</div>`;
       $("#sd-name").textContent = `Alle Sticker aus „${n.chapter.name}“`;
       $("#sd-line").textContent = "Ein ganzes Kapitel deines Albums ist voll.";
-      $("#sd-points").textContent = `+${n.chapter.bonus} Bonuspunkte`;
+      $("#sd-points").textContent = `Überraschung: +${n.chapter.bonus} Punkte`;
     } else {
       $("#sd-kicker").textContent = `Neuer Sticker, ${RARITY[n.st.r].name.toLowerCase()}`;
       $("#sd-art").innerHTML = `<div class="sticker-big r${n.st.r}">${stickerSvg(n.st.id, 120)}</div>`;
       $("#sd-name").textContent = n.st.name; $("#sd-line").textContent = n.st.line;
-      $("#sd-points").textContent = `+${n.pts} Punkte`;
+      $("#sd-points").textContent = "";
     }
     $("#points").textContent = S.points; renderStickers();
     dlg.showModal();
@@ -881,13 +895,13 @@
       const have = list.filter((x) => S.stickers.includes(x.id)).length;
       return `<section class="chapter">
         <div class="row-between"><h3>${esc(ch.name)}</h3><span class="small muted num">${have}/${list.length}</span></div>
-        <p class="small muted">${esc(ch.line)} Voll: +${ch.bonus} Punkte.</p>
+        <p class="small muted">${esc(ch.line)}</p>
         <div class="sticker-grid">${list.map((st) => {
           const got = S.stickers.includes(st.id);
           const [c, g] = st.prog(S);
           return got
             ? `<button class="stk got r${st.r}" data-sticker="${st.id}"><span class="stk-art">${stickerSvg(st.id)}</span><span class="stk-name">${esc(st.name)}</span><span class="stk-meta">${RARITY[st.r].name}</span></button>`
-            : `<button class="stk locked" data-sticker="${st.id}"><span class="stk-art">${stickerSvg(st.id)}</span><span class="stk-name">${esc(st.hint)}</span>${g > 1 ? `<span class="stk-bar"><span style="transform:scaleX(${c / g})"></span></span><span class="stk-meta">${c} von ${g}</span>` : `<span class="stk-meta">+${RARITY[st.r].pts} Punkte</span>`}</button>`;
+            : `<button class="stk locked" data-sticker="${st.id}"><span class="stk-art">${stickerSvg(st.id)}</span><span class="stk-name">${esc(st.hint)}</span>${g > 1 ? `<span class="stk-bar"><span style="transform:scaleX(${c / g})"></span></span><span class="stk-meta">${c} von ${g}</span>` : `<span class="stk-meta">${RARITY[st.r].name}</span>`}</button>`;
         }).join("")}</div></section>`;
     }).join("");
     const nx = nextSticker();
@@ -900,7 +914,7 @@
     $("#sd-art").innerHTML = `<div class="sticker-big ${got ? "r" + st.r : "locked"}">${stickerSvg(id, 120)}</div>`;
     $("#sd-name").textContent = got ? st.name : "Ein Geheimnis";
     $("#sd-line").textContent = got ? st.line : `So bekommst du ihn: ${st.hint}.`;
-    $("#sd-points").textContent = got ? "" : `+${RARITY[st.r].pts} Punkte beim Sammeln`;
+    $("#sd-points").textContent = "";
     $("#sticker-dialog").showModal();
   }
 
