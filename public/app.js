@@ -142,6 +142,7 @@
     $("#why-src").innerHTML = src ? `Quelle: <a href="${src[1]}" target="_blank" rel="noopener">${esc(src[0])}</a>` : "";
     $("#why-dialog").showModal();
   }
+  const xSvg = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9" fill="none" stroke-width="2.2" stroke-linecap="round"/></svg>';
   const bulbSvg = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="bulb" d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.6.4.9 1 .9 1.7V17h5.8v-1c0-.7.3-1.3.9-1.7A6.5 6.5 0 0 0 12 2.5z"/><path class="base" d="M9.2 18.2h5.6v1.3a1.5 1.5 0 0 1-1.5 1.5h-2.6a1.5 1.5 0 0 1-1.5-1.5z"/></svg>';
 
   const LEARN = [
@@ -393,16 +394,15 @@
         <span class="txt"><span class="name">${esc(t.name)}</span>${t.hint ? `<span class="hint">${esc(t.hint)}</span>` : ""}</span>
         <span class="tag">${esc(t.tag)}</span>
         <span class="pts">+${t.pts}</span>
-      </button>${t.here ? "" : `<button class="why-btn" data-why="${esc(t.tag)}" aria-label="Warum hilft das?">${bulbSvg}</button>`}</div>
+      </button><div class="side-btns">${t.here ? "" : `<button class="why-btn" data-why="${esc(t.tag)}" aria-label="Warum hilft das?">${bulbSvg}</button>`}${t.here || t.done ? "" : `<button class="why-btn nope-btn ${openNope === t.id ? "on" : ""}" data-nope="${esc(t.id)}" aria-expanded="${openNope === t.id}" aria-label="Passt gerade nicht">${xSvg}</button>`}</div></div>
       ${t.here ? "" : t.done
         ? `<div class="task-more"><button class="link-btn ${again.has(t.id) ? "on" : ""}" data-again="${esc(t.id)}" aria-pressed="${again.has(t.id)}">${again.has(t.id) ? "Kommt an ähnlichen Tagen wieder" : "Würde ich wieder machen"}</button></div>`
         : openNope === t.id
           ? `<div class="nope" role="group" aria-label="Passt gerade nicht">
-              <button class="btn" data-smaller="${esc(t.id)}">Kleiner machen</button>
               <button class="btn" data-other="${esc(t.id)}">Etwas anderes</button>
-              <button class="btn ghost" data-hide="${esc(t.id)}">Nicht mehr vorschlagen</button>
+              <button class="btn" data-hide="${esc(t.id)}">Nicht mehr vorschlagen</button>
             </div>`
-          : `<div class="task-more"><button class="link-btn" data-nope="${esc(t.id)}">Passt gerade nicht</button></div>`}
+          : ""}
       </li>`;
     const open = d.tasks.filter((t) => !t.done), doneT = d.tasks.filter((t) => t.done);
     $("#task-list").innerHTML = open.length ? open.map(row).join("") : '<li class="muted">Alles für heute erledigt. Mehr musst du nicht tun.</li>';
@@ -1082,7 +1082,7 @@
     const l = e.target.closest("[data-later]"); if (l) return takeLater(l.dataset.later);
     const g = e.target.closest("[data-goal]"); if (g) { bumpGoal(g.dataset.goal, +g.dataset.d); checkStickers(); save(); return renderAll(); }
     const r = e.target.closest("[data-reward]"); if (r) return redeem(r.dataset.reward);
-    const np = e.target.closest("[data-nope]"); if (np) { openNope = np.dataset.nope; return renderToday(); }
+    const np = e.target.closest("[data-nope]"); if (np) { openNope = openNope === np.dataset.nope ? null : np.dataset.nope; return renderToday(); }
     const sm = e.target.closest("[data-smaller]"); if (sm) return onSmaller(sm.dataset.smaller);
     const ot = e.target.closest("[data-other]"); if (ot) return onOther(ot.dataset.other);
     const hd = e.target.closest("[data-hide]"); if (hd) return onHide(hd.dataset.hide);
