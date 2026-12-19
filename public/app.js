@@ -1,4 +1,4 @@
-/* Ambra – alles bleibt auf dem Gerät (localStorage). Nur der Chat geht über /api/chat. */
+/* Ambra – alles bleibt auf dem Gerät (localStorage). Der eigene Chat (/api/chat) ist vorerst abgeschaltet. */
 (() => {
   "use strict";
 
@@ -47,25 +47,25 @@
   ];
 
   const DEFAULT_REWARDS = [
-    { id: "r-snack", name: "Dein Lieblingssnack", desc: "Einfach so, weil du ihn dir verdient hast.", cost: 60, bg: "#FFD23F" },
-    { id: "r-serie", name: "Eine Folge ohne schlechtes Gewissen", desc: "Deine Serie, eine Decke, keine Gedanken an To-dos.", cost: 100, bg: "#8FD9B6" },
+    { id: "r-snack", name: "Dein Lieblingssnack", desc: "Einfach so, weil du ihn dir verdient hast.", cost: 60, bg: "#FEF3C7" },
+    { id: "r-serie", name: "Eine Folge ohne schlechtes Gewissen", desc: "Deine Serie, eine Decke, keine Gedanken an To-dos.", cost: 100, bg: "#D1FAE5" },
     { id: "r-kochen", name: "Jemand kocht für dich", desc: "Mach das mit deinem Menschen aus.", cost: 250, bg: "#FFFFFF" },
-    { id: "r-ausflug", name: "Ein kleiner Ausflug, du wählst", desc: "Café, Park, Museum. Was dir guttut.", cost: 500, bg: "#C9B8FF" },
+    { id: "r-ausflug", name: "Ein kleiner Ausflug, du wählst", desc: "Café, Park, Museum. Was dir guttut.", cost: 500, bg: "#EDE9FE" },
   ];
 
   const STICKERS = [
-    { id: "first", label: "Erster<br>Haken", shape: "s-circle", bg: "#FFD23F", hint: "1 Aufgabe", test: (s) => s.totalDone >= 1 },
-    { id: "teeth", label: "Zähne<br>geputzt", shape: "s-round", bg: "#8FD9B6", hint: "Zähneputzen abhaken", test: (s) => s.flags.zaehne },
-    { id: "up", label: "Aufge-<br>standen", shape: "s-blob", bg: "#F0502F", hint: "Aufstehen abhaken", test: (s) => s.flags.aufstehen },
-    { id: "light", label: "Licht<br>getankt", shape: "s-circle", bg: "#FFD23F", hint: "Eine Licht-Aufgabe", test: (s) => s.flags.outside },
-    { id: "contact", label: "Nicht<br>allein", shape: "s-round", bg: "#C9B8FF", hint: "Jemandem schreiben", test: (s) => s.flags.contact },
-    { id: "d3", label: "3 Tage<br>mit Sieg", shape: "s-blob", bg: "#8FD9B6", hint: "3 Tage insgesamt", test: (s) => countWinDays(s) >= 3 },
-    { id: "t10", label: "10<br>Haken", shape: "s-circle", bg: "#F0502F", hint: "10 Aufgaben", test: (s) => s.totalDone >= 10 },
-    { id: "talk", label: "Darüber<br>geredet", shape: "s-round", bg: "#FFFFFF", hint: "Im Chat schreiben", test: (s) => s.flags.talk },
-    { id: "goal", label: "Erstes<br>Wochenziel", shape: "s-blob", bg: "#C9B8FF", hint: "1 Wochenziel", test: (s) => s.flags.goal },
-    { id: "d7", label: "7 Tage<br>mit Sieg", shape: "s-circle", bg: "#FFD23F", hint: "7 Tage insgesamt", test: (s) => countWinDays(s) >= 7 },
-    { id: "t50", label: "50<br>Haken", shape: "s-round", bg: "#8FD9B6", hint: "50 Aufgaben", test: (s) => s.totalDone >= 50 },
-    { id: "d30", label: "30 Tage<br>mit Sieg", shape: "s-blob", bg: "#F0502F", hint: "30 Tage insgesamt", test: (s) => countWinDays(s) >= 30 },
+    { id: "first", label: "Erster<br>Haken", shape: "s-circle", bg: "#FDE68A", hint: "1 Aufgabe", test: (s) => s.totalDone >= 1 },
+    { id: "teeth", label: "Zähne<br>geputzt", shape: "s-round", bg: "#A7F3D0", hint: "Zähneputzen abhaken", test: (s) => s.flags.zaehne },
+    { id: "up", label: "Aufge-<br>standen", shape: "s-blob", bg: "#FBCFE8", hint: "Aufstehen abhaken", test: (s) => s.flags.aufstehen },
+    { id: "light", label: "Licht<br>getankt", shape: "s-circle", bg: "#FDE68A", hint: "Eine Licht-Aufgabe", test: (s) => s.flags.outside },
+    { id: "contact", label: "Nicht<br>allein", shape: "s-round", bg: "#DDD6FE", hint: "Jemandem schreiben", test: (s) => s.flags.contact },
+    { id: "d3", label: "3 Tage<br>mit Sieg", shape: "s-blob", bg: "#A7F3D0", hint: "3 Tage insgesamt", test: (s) => countWinDays(s) >= 3 },
+    { id: "t10", label: "10<br>Haken", shape: "s-circle", bg: "#FBCFE8", hint: "10 Aufgaben", test: (s) => s.totalDone >= 10 },
+    { id: "talk", label: "Darüber<br>geredet", shape: "s-round", bg: "#F5F3FF", hint: "Text unter Reden kopieren", test: (s) => s.flags.talk },
+    { id: "goal", label: "Erstes<br>Wochenziel", shape: "s-blob", bg: "#DDD6FE", hint: "1 Wochenziel", test: (s) => s.flags.goal },
+    { id: "d7", label: "7 Tage<br>mit Sieg", shape: "s-circle", bg: "#FDE68A", hint: "7 Tage insgesamt", test: (s) => countWinDays(s) >= 7 },
+    { id: "t50", label: "50<br>Haken", shape: "s-round", bg: "#A7F3D0", hint: "50 Aufgaben", test: (s) => s.totalDone >= 50 },
+    { id: "d30", label: "30 Tage<br>mit Sieg", shape: "s-blob", bg: "#FBCFE8", hint: "30 Tage insgesamt", test: (s) => countWinDays(s) >= 30 },
   ];
 
   const PRAISE = [
@@ -229,7 +229,7 @@
 
     $("#task-list").innerHTML = d.tasks.map((t) => `
       <li><button class="task ${t.done ? "done" : ""}" data-task="${esc(t.id)}" aria-pressed="${t.done}">
-        <span class="box">${t.done ? '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><polyline points="3,9.5 7.5,14 15,4.5" fill="none" stroke="#FFD23F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ""}</span>
+        <span class="box">${t.done ? '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><polyline points="3,9.5 7.5,14 15,4.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ""}</span>
         <span class="txt"><span class="name">${esc(t.name)}</span>${t.hint ? `<span class="hint">${esc(t.hint)}</span>` : ""}</span>
         <span class="tag">${esc(t.tag)}</span>
         <span class="pts">+${t.pts}</span>
@@ -372,69 +372,18 @@
       </details>`).join("");
   }
 
-  // ---------- Chat ----------
-  const CRISIS = /suizid|selbstmord|umbringen|nicht mehr leben|sterben will|will sterben|mich töten|ritzen|selbstverletz|lebensmüde|alles beenden/i;
-  const chat = []; // nur im Speicher, wird nicht gespeichert
-  let sending = false;
-
-  function addMsg(role, text, extra = "") {
-    const el = document.createElement("div");
-    el.className = `msg ${role === "user" ? "user" : "bot"} ${extra}`;
-    el.textContent = text;
-    $("#chat-log").appendChild(el);
-    $("#chat-log").scrollTop = $("#chat-log").scrollHeight;
-    return el;
-  }
-  function crisisCard() {
-    const el = document.createElement("div");
-    el.className = "msg bot crisis";
-    el.innerHTML = `Ich bin froh, dass du es aufschreibst. Bitte sprich jetzt auch mit einem Menschen. Die Telefonseelsorge ist kostenlos und rund um die Uhr da: <a href="tel:08001110111">0800 111 0 111</a> oder <a href="tel:08001110222">0800 111 0 222</a>. Bei akuter Gefahr ruf die <a href="tel:112">112</a>.`;
-    $("#chat-log").appendChild(el);
-    $("#chat-log").scrollTop = $("#chat-log").scrollHeight;
-  }
-  function chatLimitOk() {
-    const k = "ambra-chat-" + dayKey();
-    let n = 0; try { n = +localStorage.getItem(k) || 0; } catch {}
-    if (n >= 60) return false;
-    try { localStorage.setItem(k, n + 1); } catch {}
-    return true;
-  }
-  async function sendChat(e) {
-    e.preventDefault();
-    if (sending) return;
-    const input = $("#chat-input");
-    const text = input.value.trim();
-    if (!text) return;
-    input.value = "";
-    addMsg("user", text);
-    chat.push({ role: "user", content: text });
-    if (!S.flags.talk) { S.flags.talk = true; save(); checkStickers(); renderStickers(); }
-    if (CRISIS.test(text)) crisisCard();
-    if (!chatLimitOk()) { addMsg("bot", "Für heute haben wir viel geredet. Morgen bin ich wieder da. Wenn es dringend ist, ruf die Telefonseelsorge an: 0800 111 0 111."); return; }
-
-    sending = true; $("#chat-send").disabled = true;
-    const typing = addMsg("bot", "Ambra schreibt …", "typing");
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages: chat.slice(-16) }),
-      });
-      const data = await res.json().catch(() => ({}));
-      typing.remove();
-      if (!res.ok || !data.reply) {
-        addMsg("bot", data.error || "Ich konnte gerade nicht antworten. Versuch es gleich noch einmal.");
-        chat.pop();
-      } else {
-        addMsg("bot", data.reply);
-        chat.push({ role: "assistant", content: data.reply });
-      }
-    } catch {
-      typing.remove();
-      addMsg("bot", "Keine Verbindung gerade. Versuch es gleich noch einmal.");
-      chat.pop();
+  // ---------- Reden (vorerst: Text für eine externe KI kopieren) ----------
+  async function copyPrompt() {
+    const text = $("#prompt-text").textContent;
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch {}
+    if (!ok) {
+      const r = document.createRange(); r.selectNodeContents($("#prompt-text"));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      try { ok = document.execCommand("copy"); } catch {}
     }
-    sending = false; $("#chat-send").disabled = false;
+    toast(ok ? "Kopiert. Jetzt in Claude oder ChatGPT einfügen." : "Bitte den Text markieren und kopieren.");
+    if (!S.flags.talk) { S.flags.talk = true; save(); checkStickers(); renderStickers(); }
   }
 
   // ---------- Formular-Dialog ----------
@@ -505,16 +454,13 @@
       { name: "cost", label: "Wie viele Punkte?", type: "number", min: 10, max: 5000, value: 150 },
     ]);
     if (!v || !v.name) return;
-    const colors = ["#FFD23F", "#8FD9B6", "#FFFFFF", "#C9B8FF"];
+    const colors = ["#FEF3C7", "#D1FAE5", "#FFFFFF", "#EDE9FE"];
     S.rewards.push({ id: "cr-" + Date.now(), name: v.name, desc: v.desc, cost: Math.max(10, +v.cost || 100), bg: colors[S.rewards.length % 4] });
     S.rewards.sort((a, b) => a.cost - b.cost);
     save(); renderRewards();
   };
 
-  $("#chat-form").addEventListener("submit", sendChat);
-  $("#chat-input").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(min-width: 860px)").matches) { e.preventDefault(); $("#chat-form").requestSubmit(); }
-  });
+  $("#copy-prompt").onclick = copyPrompt;
 
   $("#help-open").onclick = () => $("#help-dialog").showModal();
   $("#help-close").onclick = () => $("#help-dialog").close();
@@ -525,7 +471,6 @@
     renderToday(); renderWeekCard(); renderWeek(); renderRewards(); renderStickers();
   }
 
-  addMsg("bot", "Hallo. Ich bin Ambra. Wie geht es dir gerade, ganz ehrlich? Du kannst auch einfach nur ein Wort schreiben.");
   ensureWeek();
   renderLearn();
   renderAll();

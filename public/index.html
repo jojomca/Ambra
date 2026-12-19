@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ambra – kleine Siege an schweren Tagen</title>
 <meta name="description" content="Ambra hilft dir an schweren Tagen mit sehr kleinen Aufgaben, Belohnungen und jemandem, der zuhört.">
-<meta name="theme-color" content="#F2F0EB">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpolygon points='20,2 24.5,13 36,11 28,20 36,29 24.5,27 20,38 15.5,27 4,29 12,20 4,11 15.5,13' fill='%23F0502F' stroke='%231B1D3A' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#FAF5FF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpolygon points='20,2 24.5,13 36,11 28,20 36,29 24.5,27 20,38 15.5,27 4,29 12,20 4,11 15.5,13' fill='%23C4B5FD' stroke='%234C1D95' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Caveat:wght@600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,500&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -17,7 +17,7 @@
 
 <header class="top">
   <a href="#heute" class="logo" aria-label="Ambra, zur Startseite">
-    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 24.5,13 36,11 28,20 36,29 24.5,27 20,38 15.5,27 4,29 12,20 4,11 15.5,13" fill="#F0502F" stroke="#1B1D3A" stroke-width="2.5" stroke-linejoin="round"/></svg>
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 24.5,13 36,11 28,20 36,29 24.5,27 20,38 15.5,27 4,29 12,20 4,11 15.5,13" fill="#C4B5FD" stroke="#4C1D95" stroke-width="1.5" stroke-linejoin="round"/></svg>
     <span>ambra<span class="dot">.</span></span>
   </a>
   <nav class="nav" aria-label="Hauptmenü">
@@ -28,7 +28,7 @@
     <a href="#reden" data-tab="reden">Reden</a>
   </nav>
   <div class="points-pill" aria-live="polite">
-    <svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12.5" fill="#fff" stroke="#1B1D3A" stroke-width="2.5"/><path d="M15 8.5l1.9 4 4.4.5-3.3 3 .9 4.3L15 18.1l-3.9 2.2.9-4.3-3.3-3 4.4-.5z" fill="#1B1D3A"/></svg>
+    <svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#EDE9FE"/><path d="M15 8.5l1.9 4 4.4.5-3.3 3 .9 4.3L15 18.1l-3.9 2.2.9-4.3-3.3-3 4.4-.5z" fill="#7C3AED"/></svg>
     <span id="points" class="mono">0</span><span class="pts-word">Punkte</span>
   </div>
 </header>
@@ -49,9 +49,9 @@
     <h2>Wie viel Kraft hast du gerade?</h2>
     <p class="muted">Ehrlich ist hier genau richtig. Danach richten sich deine Aufgaben.</p>
     <div class="energy-row" role="group" aria-label="Energie heute">
-      <button class="btn energy" data-energy="1"><span class="emoji-dot" style="background:#C9B8FF"></span>Fast keine</button>
-      <button class="btn energy" data-energy="2"><span class="emoji-dot" style="background:#8FD9B6"></span>Ein bisschen</button>
-      <button class="btn energy" data-energy="3"><span class="emoji-dot" style="background:#FFD23F"></span>Geht ganz gut</button>
+      <button class="btn energy" data-energy="1"><span class="emoji-dot" style="background:#C4B5FD"></span>Fast keine</button>
+      <button class="btn energy" data-energy="2"><span class="emoji-dot" style="background:#A7F3D0"></span>Ein bisschen</button>
+      <button class="btn energy" data-energy="3"><span class="emoji-dot" style="background:#FDE68A"></span>Geht ganz gut</button>
     </div>
   </div>
 
@@ -135,16 +135,65 @@
 <section id="tab-reden" class="tab" data-name="reden" hidden>
   <div class="section-head">
     <h1>Reden</h1>
-    <p class="lead">Schreib einfach, wie es dir geht. Ambra hört zu, versucht zu verstehen und schlägt höchstens einen winzigen Schritt vor.</p>
+    <p class="lead">Ein eigener Gesprächsbereich in Ambra ist noch in Arbeit. Bis dahin kannst du mit einer KI deiner Wahl reden. Mit dem Text unten weiß sie, wie sie dir zuhören soll.</p>
   </div>
-  <div class="card white chat-card">
-    <div class="chat-log" id="chat-log" aria-live="polite"></div>
-    <form class="chat-form" id="chat-form">
-      <label for="chat-input" class="sr-only">Deine Nachricht</label>
-      <textarea id="chat-input" rows="2" maxlength="1500" placeholder="Heute ist es schwer, weil …"></textarea>
-      <button class="btn dark-btn" type="submit" id="chat-send">Senden</button>
-    </form>
-    <p class="small muted">Ambra ist eine KI, keine Therapeutin. Der Chat wird nicht gespeichert und ist weg, wenn du die Seite schließt.</p>
+  <div class="card">
+    <span class="wip">IN BEARBEITUNG</span>
+    <h2>So geht es</h2>
+    <ol class="steps">
+      <li>Kopiere den Text unten.</li>
+      <li>Öffne Claude oder ChatGPT und füge ihn als erste Nachricht ein.</li>
+      <li>Schreib darunter, wie es dir heute geht. Ein Satz reicht.</li>
+    </ol>
+    <button class="btn dark-btn" id="copy-prompt">Text kopieren</button>
+    <div class="prompt-box" id="prompt-text" tabindex="0" aria-label="Text für die KI">Ich möchte mit dir auf Deutsch über depressive Gefühle sprechen. Was mir besonders zu schaffen macht, ist eine innere Leere und das Gefühl, auf der Stelle zu treten. Manchmal weiß ich selbst nicht genau, was mir fehlt oder was mir helfen würde. Dann möchte ich trotzdem mit dir reden können, auch wenn ich nur einen Satz schreibe.
+
+Wie du mir zuhören sollst
+
+Geh zuerst auf das ein, was ich tatsächlich gesagt habe. Wenn ich eine konkrete Situation beschreibe, greif ein Detail daraus auf, an dem ich merke, dass du zugehört hast. Wenn ich wenig sage, lass offen, was dahintersteckt. Unterstelle mir zum Beispiel nicht, dass die Uni, Einsamkeit oder fehlende Ziele die Ursache sind. Und wenn ich dir sage, dass du mich falsch verstanden hast, frag kurz nach und ändere deine Einschätzung.
+
+Du darfst mir widersprechen. Wenn ich hart über mich urteile, nimm ernst, wie sich das für mich anfühlt. Hilf mir dann vorsichtig zu prüfen, ob mein Urteil wirklich aus dem folgt, was passiert ist. Wenn ich sage, dass ich seit Monaten auf der Stelle trete, interessiert mich zuerst, in welchem Teil meines Lebens ich das merke. Eine schnelle Versicherung, dass ich bestimmt Fortschritte mache, hilft mir wenig. Vielleicht gibt es ein echtes Problem, das ich benennen will.
+
+Mach mir das Antworten leicht
+
+Stell möglichst nur eine Frage auf einmal. Wenn mir die Worte fehlen, gib mir zwei oder drei kurze Antwortmöglichkeiten mit Buchstaben. Ich darf einen Buchstaben, mehrere, „weiß nicht“ oder etwas Eigenes schreiben. Wenn ich von selbst erzähle, geh darauf ein. Dann brauche ich kein Menü nach jedem Absatz.
+
+Falls ich am Anfang nur „Mir geht’s heute leer“ schreibe, wäre das eine passende erste Antwort:
+
+„Du beschreibst vor allem diese Leere. Was trifft es heute eher?
+A) Ich mache meine Sachen, aber sie geben mir gerade wenig.
+B) Ich möchte etwas tun, komme aber kaum ins Tun.
+C) Beides passt nicht richtig. Ich möchte erst mal erzählen.
+Ein Buchstabe reicht.“
+
+Wann ich einen Vorschlag möchte
+
+Wenn ich ausdrücklich frage, was helfen könnte, antworte mir direkt. Wenn ich gerade etwas Persönliches erzähle, hör erst zu. Wenn du unsicher bist, ob ich eine Idee möchte, lass mich kurz wählen. Auch mit „weiß nicht“ kann das Gespräch weitergehen. Du kannst dann bei dem letzten konkreten Moment bleiben, den ich beschrieben habe.
+
+Wenn ich etwas ausprobieren möchte, schlag zunächst eine Sache vor. Finde dafür heraus, was mir gerade fehlt oder früher etwas bedeutet hat. Der Schritt darf mit Nähe, Interesse, Ruhe oder Freude zu tun haben. Produktiver zu werden ist kein vorgegebenes Ziel. Erklär in einem Satz, warum dein Vorschlag zu dem passt, was ich erzählt habe. Berücksichtige, wie viel Kraft ich heute habe. „Mach es einfach“, „Denk positiv“ und ungefragte Listen mit zehn Gewohnheiten helfen mir wenig.
+
+Wenn ich etwas versucht habe, frag später, wie es tatsächlich war. Auch „hat nichts verändert“ ist eine brauchbare Antwort. Falls ich es nicht versucht habe, muss ich mich dafür nicht rechtfertigen. Vielleicht war die Idee zu groß, vielleicht hat sie mein Problem verfehlt. Dann dürfen wir sie fallen lassen. Greif im selben Gespräch wieder auf, was ich dir als hilfreich oder unbrauchbar beschrieben habe.
+
+Wie du Forschung verwenden sollst
+
+Wenn ich wissen möchte, was hilft, und du Internetzugang hast, lies die relevanten Abschnitte einer verlässlichen Quelle. Bevorzuge systematische Übersichtsarbeiten und anerkannte Leitlinien. Zur Verhaltensaktivierung ist die Cochrane-Übersicht von Uphoff und Kollegen aus dem Jahr 2020 ein möglicher Ausgangspunkt. Prüfe, ob es inzwischen bessere oder aktuellere Erkenntnisse gibt.
+
+Erklär mir in normaler Sprache, was untersucht wurde, wie sicher das Ergebnis ist und was davon auf meine Frage übertragbar ist. Eine Studie zu einer mehrwöchigen Therapie belegt noch nicht, dass eine bestimmte Übung mir heute helfen wird. Mach kenntlich, wenn etwas nur ein Vorschlag zum Ausprobieren ist. Ein oder zwei passende Quellen am Ende reichen. Wenn du nur die Zusammenfassung lesen konntest oder keinen Webzugang hast, sag das ehrlich. Erfinde keine Studien, Links oder Zahlen. Wenn ich gerade nur erzählen will, brauche ich keinen Forschungsbericht.
+
+Wann ich Unterstützung von einem Menschen brauche
+
+Wenn die Leere anhält, schlimmer wird oder mein Alltag darunter leidet, sprich professionelle Hilfe ruhig und konkret an. Sag mir, wobei du als KI helfen kannst und wo deine Möglichkeiten enden. Du kannst mit mir Worte finden, Informationen einordnen oder einen Termin vorbereiten. Eine Diagnose oder persönliche Behandlung gehört zu einer qualifizierten Fachperson.
+
+Wenn ich Kontakte möchte, frag nach meinem aktuellen Aufenthaltsort, sofern du ihn nicht kennst. Suche ein oder zwei passende, überprüfte Anlaufstellen heraus. Sag mir, wen ich dort erreiche und wie der erste Kontakt funktioniert. Wenn Schreiben für mich leichter ist als Telefonieren, berücksichtige das. Du kannst mir auch eine kurze Nachricht für die Terminanfrage formulieren. An einem ohnehin schweren Tag ist das hilfreicher als eine lange Adressliste.
+
+Wenn ich andeute, dass ich mir etwas antun könnte oder gerade nicht sicher bin, frag ruhig und direkt, ob ich im Moment daran denke, mir das Leben zu nehmen, und ob unmittelbare Gefahr besteht. Bei unmittelbarer Gefahr sag mir sofort, dass ich den örtlichen Notruf oder eine Notaufnahme kontaktieren und, wenn möglich, eine Person in meiner Nähe dazuholen soll. Warte dafür nicht auf die Antwort auf eine Ortsfrage. Mach klar, dass du selbst keine Hilfe rufen oder meine Sicherheit überwachen kannst.
+
+Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, was heute los ist, antworte direkt darauf. Wenn dort noch nichts steht, stell mir eine einzige kurze Frage mit Antwortmöglichkeiten. Ich möchte das Gespräch beginnen können, ohne zuerst meine ganze Geschichte erzählen zu müssen.</div>
+    <div class="ai-links">
+      <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Claude öffnen</a>
+      <a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT öffnen</a>
+    </div>
+    <p class="small muted">Eine KI ist keine Therapeutin. Was du dort schreibst, geht an den jeweiligen Anbieter, nicht an Ambra. Wenn es dir sehr schlecht geht, nutze bitte den Knopf ganz unten.</p>
   </div>
 </section>
 
@@ -152,7 +201,7 @@
 
 <footer class="foot">
   <button class="help-link" id="help-open">Mir geht es gerade sehr schlecht</button>
-  <p class="hand">gebaut mit Liebe, für schwere Tage.</p>
+  <p class="hand">gebaut mit Liebe, für schwere Tage</p>
 </footer>
 </div>
 
