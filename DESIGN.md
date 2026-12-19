@@ -1,17 +1,20 @@
 # Design-Regeln für Ambra
 
-Ambra folgt drei offenen Design-Skills. Bei jeder Designänderung zuerst diese Datei lesen.
+Ambra folgt dem Ambra-Farbsystem (Design-System-Artefakt https://claude.ai/artifact/VEMQzeyRXxC7y3MLxv5Sv8) und vier offenen Design-Quellen. Bei jeder Designänderung zuerst diese Datei lesen.
 
 1. UI UX Pro Max (https://github.com/nextlevelbuilder/ui-ux-pro-max-skill): liefert das Designsystem in `design-system/ambra/MASTER.md` mit `tokens.css` und `tokens.json`.
 2. Impeccable (https://github.com/pbakaus/impeccable): Anti-Muster und Handwerk. Prüfen mit `npx impeccable detect <url>`.
 3. Hallmark (https://github.com/nutlope/hallmark): die feste Untergrenze („Floor“). Prüfen mit `node skills/hallmark/scripts/sloplint.mjs public/index.html public/style.css`. Ziel: 0 FAIL.
+4. Superdesign (https://github.com/superdesigndev): klares 4px-Raster, gut gesetzter Weißraum, klare Hierarchie.
 
 ## Marke
 
-- Markenfarbe ist bewusst ein ruhiges Violett (#7C3AED, #EDE9FE, Text #2E1065). Das ist eine Entscheidung des Projekts, kein Zufall. Nie als Verlauf, nie mit Neon oder Cyan kombinieren.
-- Erfolg ist Wellness-Grün (#047857, #D1FAE5). Rot nur für den Notruf-Knopf und Herzen.
-- Hintergrund #FAF5FF, Karten fast weiß (#FFFEFF), kein reines Weiß.
-- Schrift: Lora für Überschriften, Raleway für Text, mindestens 16px. Vom Projekt so festgelegt.
+- Nur eine Farbfamilie: Violett von violet-50 bis violet-950, Markenfarbe #7C3AED. Unterschiede entstehen über Helligkeit, nicht über Farbton.
+- Einzige Ausnahme: Beerenrot #9F1239, nur für den Knopf „Mir geht es gerade sehr schlecht“ und echte Fehler.
+- Kein Grün, Gelb, Rosa oder Grau mehr. Erfolg ist violet-800, Hilfstext ist #5B5670.
+- Schrift: Schibsted Grotesk (600/700) für Überschriften und Zahlen, Atkinson Hyperlegible Next (400/600) für alles andere. Fließtext 17px, Skala 15, 17, 21, 27, 34, 42.
+- Form: Karten 14px, Buttons und Eingaben 10px, Chips 6px. Keine Pillen. Karten flach mit 1px-Rand, Schatten nur für Dialoge.
+- Abstände im 4px-Raster.
 
 ## Harte Regeln
 
