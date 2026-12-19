@@ -55,9 +55,9 @@
   ];
 
   const START_SETS = { 1: ["zaehne"], 2: ["aufstehen", "zaehne"], 3: ["aufstehen", "zaehne", "spaziergang"] };
-  const COUNT = { 1: 2, 2: 4, 3: 5 };
+  const COUNT = { 1: 1, 2: 4, 3: 5 };
   const ENERGY_NOTE = {
-    1: "Heute nur das Allerkleinste. Eine Sache geschafft ist ein ganzer Sieg.",
+    1: "Heute nur eine einzige, kleine Sache. Mehr musst du nicht.",
     2: "Ein paar kleine Schritte. Wenn es zu viel wird, hörst du einfach auf.",
     3: "Heute geht etwas mehr. Schön. Übertreib es trotzdem nicht.",
   };
@@ -129,8 +129,8 @@
       b: ["Depression trifft genau das, was man zum Anfangen braucht: Antrieb und Energie. Jede Kleinigkeit fühlt sich dann wie ein Berg an, auch Zähneputzen.",
          "Das ist ein Symptom, kein Charakterfehler. Wer an einem schlechten Tag aufsteht, leistet viel."] },
     { t: "Erst machen, dann kommt die Kraft", s: "Die Idee hinter Ambra.", src: ["ba"],
-      b: ["Viele warten auf Motivation, bevor sie etwas tun. Bei Depression kommt sie oft nicht. Die Verhaltensaktivierung dreht das um: Man plant kleine Aktivitäten, die guttun oder Sinn ergeben, und macht sie, auch ohne Lust. Die Stimmung folgt oft danach.",
-         "Ein großer Cochrane-Review von 2020 kommt zu dem Schluss, dass Verhaltensaktivierung eine wirksame Behandlung sein kann und ähnlich gut abschneidet wie kognitive Verhaltenstherapie. In den Studien lief sie meist über mehrere Wochen mit Begleitung. Ambra übernimmt die Grundidee, ersetzt aber keine Therapie."] },
+      b: ["Viele warten auf Motivation, bevor sie etwas tun. Bei Depression kommt sie oft nicht. Die Verhaltensaktivierung dreht das um: Man plant kleine Aktivitäten, die guttun oder Sinn ergeben, und macht sie, auch ohne Lust. Viele erleben, dass sich dadurch mit der Zeit etwas bewegt.",
+         "Ein großer Cochrane-Review von 2020 kommt zu dem Schluss, dass Verhaltensaktivierung eine wirksame Behandlung sein kann und ähnlich gut abschneidet wie kognitive Verhaltenstherapie. In den Studien lief sie meist über vier bis 16 Wochen mit therapeutischer Begleitung. Das heißt nicht, dass eine einzelne Aufgabe heute sicher hilft. Ambra übernimmt die Grundidee zum Ausprobieren und ersetzt keine Therapie."] },
     { t: "Wenn du dich wie ein Nichtsnutz fühlst", s: "Gedanken sind keine Fakten.", src: ["nvl"],
       b: ["Depression färbt die Gedanken. Sätze wie „ich bin nichts wert“ fühlen sich wahr an, sind aber oft Teil der Krankheit.",
          "Es kann helfen, sie zu bemerken, ohne ihnen sofort zu glauben: „Da ist wieder dieser Gedanke.“ Und dann zu fragen, ob du das so auch zu einer guten Freundin sagen würdest."] },
@@ -164,6 +164,8 @@
     s.rewards ??= DEFAULT_REWARDS.map((r) => ({ ...r }));
     s.rewards.forEach((r) => { if (!/^s\d$/.test(r.bg || "")) r.bg = "s5"; });
     s.customGoals ??= []; s.customDaily ??= []; s.week ??= null; s.diary ??= {}; s.share ??= null; s.ui ??= {};
+    s.hidden ??= []; s.again ??= { 1: [], 2: [], 3: [] }; s.seenRewards ??= []; s.dismissedSuggest ??= [];
+    s.goalTemplates ??= [...DEFAULT_GOALS, ...s.customGoals].map((g) => ({ ...g }));
     return s;
   }
   function load() { let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch {} return normalize(s); }
@@ -201,7 +203,7 @@
   const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
   const setBar = (el, frac) => { el.style.transform = `scaleX(${Math.max(0, Math.min(1, frac))})`; };
   const checkSvg = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><polyline points="3,9.5 7.5,14 15,4.5" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const heartSvg = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.6 5c2 0 3.4 1.1 4.4 2.5C12 6.1 13.4 5 15.4 5 19 5 21.1 8.6 19.6 11.9 17.5 16.4 12 21 12 21z"/></svg>';
+  const heartSvg = '<span class="heart-icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5c-.4 0-.8-.1-1.1-.4C7.3 17.2 3 13.6 3 9.4 3 6.6 5.1 4.5 7.7 4.5c1.7 0 3.2.9 4.3 2.3 1.1-1.4 2.6-2.3 4.3-2.3 2.6 0 4.7 2.1 4.7 4.9 0 4.2-4.3 7.8-7.9 10.7-.3.3-.7.4-1.1.4z"/><ellipse class="shine" cx="8" cy="8.6" rx="1.6" ry="1.1" transform="rotate(-30 8 8.6)"/></svg></span>';
 
   // ---------- Navigation ----------
   const TABS = ["heute", "woche", "tagebuch", "belohnungen", "verstehen", "mehr", "reden", "teilen"];
@@ -229,9 +231,12 @@
   const today = () => S.days[dayKey()];
 
   function buildTasks(energy) {
-    const base = START_SETS[energy].map((id) => POOL.find((p) => p.id === id));
-    const custom = S.customDaily.map((c) => ({ ...c }));
-    const rest = shuffle(POOL.filter((p) => p.level <= energy && !base.includes(p)));
+    const hidden = new Set(S.hidden);
+    const favs = (S.again[energy] || []).filter((f) => !hidden.has(f.id));
+    const base = [...favs.slice(0, energy === 1 ? 1 : 2), ...START_SETS[energy].map((id) => POOL.find((p) => p.id === id))]
+      .filter((p, i, a) => p && !hidden.has(p.id) && a.findIndex((x) => x.id === p.id) === i).slice(0, COUNT[energy]);
+    const custom = S.customDaily.filter((c) => !base.some((b) => b.id === c.id)).map((c) => ({ ...c }));
+    const rest = shuffle(POOL.filter((p) => p.level <= energy && !hidden.has(p.id) && !base.some((b) => b.id === p.id)));
     const picked = [...base];
     for (const p of rest) { if (picked.length >= COUNT[energy]) break; if (!picked.some((x) => x.tag === p.tag)) picked.push(p); }
     for (const p of rest) { if (picked.length >= COUNT[energy]) break; if (!picked.includes(p)) picked.push(p); }
@@ -241,9 +246,9 @@
   function setEnergy(level) {
     const d = today();
     if (d && d.tasks) {
-      const kept = d.tasks.filter((t) => t.done || t.custom || t.big);
+      const kept = d.tasks.filter((t) => t.done || t.custom || t.big || t.goalId || t.fromDiary);
       const fresh = buildTasks(level).filter((t) => !t.custom && !kept.some((k) => k.id === t.id));
-      const wanted = Math.max(COUNT[level] - kept.filter((t) => !t.custom && !t.big).length, 1);
+      const wanted = Math.max(COUNT[level] - kept.filter((t) => !t.custom && !t.big && !t.goalId && !t.fromDiary).length, 1);
       d.tasks = [...kept, ...fresh.slice(0, wanted)];
       d.energy = level;
     } else {
@@ -263,18 +268,61 @@
       if (t.outside) { S.flags.outside = true; bumpGoal("g-raus"); }
       if (t.contact) { S.flags.contact = true; bumpGoal("g-kontakt"); }
       if (t.fun) bumpGoal("g-spass");
+      if (t.goalId) bumpGoal(t.goalId);
       toast(PRAISE[Math.floor(Math.random() * PRAISE.length)] + ` +${t.pts}`);
     } else {
       addPoints(-t.pts); S.totalDone = Math.max(0, S.totalDone - 1);
+      if (t.goalId) bumpGoal(t.goalId, -1);
     }
     checkStickers(); save(); renderAll();
     const el = document.querySelector(`[data-task="${CSS.escape(id)}"]`);
     if (el && t.done) el.classList.add("pop");
   }
 
+  let openNope = null;
+  function smallerOf(t) {
+    const same = POOL.find((p) => p.level === 1 && p.tag === t.tag && p.id !== t.id && !S.hidden.includes(p.id) && !today().tasks.some((x) => x.id === p.id));
+    if (same && !t.custom) return { ...same, done: false };
+    return { ...t, id: t.id + "-klein", name: `Nur der erste Schritt: ${t.name}`, hint: "Zwei Minuten reichen. Danach darfst du aufhören.", pts: 10, done: false, big: false };
+  }
+  function replaceTask(id, next) {
+    const d = today(); const i = d.tasks.findIndex((x) => x.id === id); if (i < 0) return;
+    d.tasks[i] = next; openNope = null; save(); renderToday();
+  }
+  function onSmaller(id) { const t = today().tasks.find((x) => x.id === id); replaceTask(id, smallerOf(t)); toast("Kleiner ist völlig in Ordnung."); }
+  function onOther(id) {
+    const d = today(); const t = d.tasks.find((x) => x.id === id);
+    const opts = shuffle(POOL.filter((p) => p.level <= Math.max(d.energy, 1) && p.id !== id && !S.hidden.includes(p.id) && !d.tasks.some((x) => x.id === p.id)));
+    if (!opts.length) { toast("Gerade keine andere Idee. Lass die Aufgabe einfach stehen."); return; }
+    replaceTask(id, { ...opts[0], done: false }); toast("Hier ist etwas anderes.");
+  }
+  function onHide(id) {
+    const d = today(); const base = id.replace(/-klein$/, "");
+    if (!S.hidden.includes(base)) S.hidden.push(base);
+    S.customDaily = S.customDaily.filter((c) => c.id !== base);
+    Object.keys(S.again).forEach((k) => (S.again[k] = S.again[k].filter((f) => f.id !== base)));
+    d.tasks = d.tasks.filter((x) => x.id !== id); openNope = null; save(); renderToday();
+    toast("Wird nicht mehr vorgeschlagen.");
+  }
+  function onAgain(id) {
+    const d = today(); const t = d.tasks.find((x) => x.id === id); if (!t) return;
+    const list = S.again[d.energy] || (S.again[d.energy] = []);
+    const i = list.findIndex((f) => f.id === id);
+    if (i >= 0) list.splice(i, 1);
+    else { const { done, ...rest } = t; list.unshift(rest); S.again[d.energy] = list.slice(0, 6); toast("Gemerkt. An ähnlichen Tagen schlägt Ambra das wieder vor."); }
+    save(); renderToday();
+  }
+  function justHere() {
+    const d = today(); if (!d) return;
+    if (!d.tasks.some((t) => t.id === "hier")) d.tasks.unshift({ id: "hier", name: "Heute kurz hier gewesen", hint: "Das zählt.", tag: "Da sein", pts: 5, level: 1, done: false, here: true });
+    const t = d.tasks.find((x) => x.id === "hier");
+    if (!t.done) toggleTask("hier");
+    toast("Das zählt. Pass gut auf dich auf, bis morgen.");
+  }
+
   function moreTask() {
     const d = today(); if (!d) return;
-    const options = shuffle(POOL.filter((p) => p.level <= Math.max(d.energy, 2) && !d.tasks.some((t) => t.id === p.id)));
+    const options = shuffle(POOL.filter((p) => p.level <= Math.max(d.energy, 2) && !S.hidden.includes(p.id) && !d.tasks.some((t) => t.id === p.id)));
     if (!options.length) { toast("Für heute ist alles da. Das reicht völlig."); return; }
     d.tasks.push({ ...options[0], done: false });
     save(); renderToday();
@@ -295,6 +343,7 @@
     const hello = h < 5 ? "Hallo, Nachteule." : h < 11 ? "Guten Morgen." : h < 18 ? "Hallo." : "Guten Abend.";
     $("#greeting").innerHTML = `${hello}<br>Heute zählt jeder kleine Sieg.`;
     $("#diary-prompt-mini").textContent = promptFor(dayKey());
+    renderSuggest();
 
     const d = today();
     $("#checkin").hidden = !!d;
@@ -306,13 +355,25 @@
     $("#task-count").textContent = `${done} geschafft`;
     setBar($("#day-bar"), d.tasks.length ? done / d.tasks.length : 0);
 
+    const again = new Set((S.again[d.energy] || []).map((f) => f.id));
+    $("#low-mode").hidden = d.energy !== 1;
     $("#task-list").innerHTML = d.tasks.map((t) => `
-      <li><button class="task ${t.done ? "done" : ""}" data-task="${esc(t.id)}" aria-pressed="${t.done}">
+      <li class="task-wrap"><button class="task ${t.done ? "done" : ""}" data-task="${esc(t.id)}" aria-pressed="${t.done}">
         <span class="box">${t.done ? checkSvg : ""}</span>
         <span class="txt"><span class="name">${esc(t.name)}</span>${t.hint ? `<span class="hint">${esc(t.hint)}</span>` : ""}</span>
         <span class="tag">${esc(t.tag)}</span>
         <span class="pts">+${t.pts}</span>
-      </button></li>`).join("");
+      </button>
+      ${t.here ? "" : t.done
+        ? `<div class="task-more"><button class="link-btn ${again.has(t.id) ? "on" : ""}" data-again="${esc(t.id)}" aria-pressed="${again.has(t.id)}">${again.has(t.id) ? "Kommt an ähnlichen Tagen wieder" : "Würde ich wieder machen"}</button></div>`
+        : openNope === t.id
+          ? `<div class="nope" role="group" aria-label="Passt gerade nicht">
+              <button class="btn" data-smaller="${esc(t.id)}">Kleiner machen</button>
+              <button class="btn" data-other="${esc(t.id)}">Etwas anderes</button>
+              <button class="btn ghost" data-hide="${esc(t.id)}">Nicht mehr vorschlagen</button>
+            </div>`
+          : `<div class="task-more"><button class="link-btn" data-nope="${esc(t.id)}">Passt gerade nicht</button></div>`}
+      </li>`).join("");
 
     $("#later-list").innerHTML = LATER.map((l) => {
       const taken = d.tasks.some((t) => t.id === l.id);
@@ -335,11 +396,53 @@
       : "Kein Tag geht verloren. Jeder Tag mit einem Haken zählt, egal wann.";
   }
 
+  // ---------- Vorschläge aus dem Tagebuch ----------
+  // Einfache Stichwortsuche, nur auf dem Gerät. Keine Aussagen über die Gesundheit.
+  const DIARY_RULES = [
+    { re: /\b(mama|mutter|papa|vater|oma|opa|schwester|bruder|freundin|freund|partner|partnerin)\b/i, make: (w) => ({ name: `${cap(w)} kurz schreiben`, tag: "Kontakt", contact: true, pts: 15 }), why: (w) => `Du hast über ${cap(w)} geschrieben.` },
+    { re: /\b(spazier\w*|draußen|park|wald|frische luft|sonne)\b/i, make: () => ({ name: "Zehn Minuten nach draußen", tag: "Licht", outside: true, pts: 20 }), why: (w) => `Du hast „${w}“ erwähnt.` },
+    { re: /\b(musik|lied|song|playlist|singen)\b/i, make: () => ({ name: "Ein Lied hören, das dir guttut", tag: "Freude", fun: true, pts: 10 }), why: () => "Du hast über Musik geschrieben." },
+    { re: /\b(müde|schlaf\w*|nacht|wach gelegen)\b/i, make: () => ({ name: "Heute 20 Minuten früher ins Bett", tag: "Abend", pts: 15 }), why: () => "Du hast über Schlaf geschrieben." },
+    { re: /\b(allein|einsam)\b/i, make: () => ({ name: "Einem Menschen ein Herz schicken", tag: "Kontakt", contact: true, pts: 10 }), why: () => "Du hast geschrieben, dass du dich allein fühlst." },
+    { re: /\b(buch|lesen|roman)\b/i, make: () => ({ name: "Fünf Seiten lesen", tag: "Freude", fun: true, pts: 10 }), why: () => "Du hast übers Lesen geschrieben." },
+    { re: /\b(sport|yoga|laufen|joggen|gym|boxen|training|tanzen)\b/i, make: (w) => ({ name: `Zehn Minuten ${cap(w)}`, tag: "Bewegung", pts: 20 }), why: (w) => `Du hast „${w}“ erwähnt.` },
+    { re: /\b(chaos|unordnung|aufräumen|wäsche|dreckig)\b/i, make: () => ({ name: "Zwei Minuten eine Fläche aufräumen", tag: "Zuhause", pts: 10 }), why: () => "Du hast über Unordnung geschrieben." },
+    { re: /\b(uni|arbeit|prüfung|hausarbeit|mails?|termin)\b/i, make: (w) => ({ name: `Fünf Minuten an ${w === "mails" || w === "mail" ? "den Mails" : "der " + cap(w)}`, tag: "Mut", pts: 20 }), why: (w) => `Du hast „${w}“ erwähnt.` },
+    { re: /\b(malen|zeichnen|gitarre|klavier|kochen|backen|fotografieren|schreiben)\b/i, make: (w) => ({ name: `Zehn Minuten ${w}`, tag: "Freude", fun: true, pts: 20 }), why: (w) => `Du hast „${w}“ erwähnt.` },
+  ];
+  const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+  function diarySuggestions() {
+    const d = today(); if (!d) return [];
+    const recent = Object.keys(S.diary).sort().reverse().slice(0, 7).map((k) => S.diary[k].text || "").join(" \n ");
+    if (!recent.trim()) return [];
+    const out = [];
+    for (const r of DIARY_RULES) {
+      const m = recent.match(r.re); if (!m) continue;
+      const w = m[1] || m[0]; const t = r.make(w);
+      const id = "d-" + t.name.toLowerCase().replace(/[^a-z0-9äöüß]+/g, "-");
+      if (S.hidden.includes(id) || S.dismissedSuggest.includes(id + dayKey()) || d.tasks.some((x) => x.id === id)) continue;
+      out.push({ ...t, id, why: r.why(w), level: 1, hint: "Idee aus deinem Tagebuch.", fromDiary: true });
+      if (out.length >= 2) break;
+    }
+    return out;
+  }
+  function renderSuggest() {
+    const list = diarySuggestions();
+    $("#diary-suggest").hidden = !list.length;
+    $("#suggest-list").innerHTML = list.map((t) => `<li class="later-item"><span>${esc(t.name)}<br><span class="muted small">${esc(t.why)}</span></span>
+      <span class="row-gap"><button class="btn" data-suggest="${esc(t.id)}">Heute dazu</button><button class="link-btn" data-unsuggest="${esc(t.id)}">Nein danke</button></span></li>`).join("");
+  }
+  function takeSuggest(id) {
+    const t = diarySuggestions().find((x) => x.id === id); if (!t || !today()) return;
+    const { why, ...task } = t; today().tasks.push({ ...task, done: false });
+    save(); renderToday(); renderSuggest(); toast("Dazugenommen. Eine Idee, die von dir kommt.");
+  }
+
   // ---------- Woche und Verlauf ----------
   function ensureWeek() {
     const wk = weekKey();
     if (!S.week || S.week.key !== wk) {
-      S.week = { key: wk, goals: [...DEFAULT_GOALS, ...S.customGoals].map((g) => ({ ...g, count: 0, rewarded: false })), allBonus: false };
+      S.week = { key: wk, goals: S.goalTemplates.map((g) => ({ ...g, count: 0, rewarded: false })), allBonus: false };
       persist();
     }
   }
@@ -366,13 +469,44 @@
         <div class="bar"><div class="bar-fill violet" style="transform:scaleX(${g.count / g.target})"></div></div>
         <div class="goal-btns">
           <button class="btn" data-goal="${esc(g.id)}" data-d="1" ${g.count >= g.target ? "disabled" : ""}>${g.count >= g.target ? "Geschafft" : "Einmal geschafft"}</button>
-          ${g.count > 0 ? `<button class="btn ghost" data-goal="${esc(g.id)}" data-d="-1">Zurück</button>` : ""}
+          ${g.count < g.target ? `<button class="btn" data-today-goal="${esc(g.id)}">Heute vornehmen</button>` : ""}
+          ${g.count > 0 ? `<button class="link-btn" data-goal="${esc(g.id)}" data-d="-1">Zurück</button>` : ""}
+          <button class="link-btn" data-edit-goal="${esc(g.id)}">Ändern</button>
+          <button class="link-btn" data-del-goal="${esc(g.id)}">Entfernen</button>
         </div>
       </div>`).join("");
     $("#week-bonus").textContent = S.week.allBonus ? "Alle geschafft. Was für eine Woche." : "Jedes Ziel bringt 50 Punkte, alle zusammen noch 100 obendrauf.";
     renderCalendar();
   }
   const tage = (n) => `${n} ${n === 1 ? "Tag" : "Tage"}`;
+  function goalToToday(id) {
+    ensureWeek(); const g = S.week.goals.find((x) => x.id === id); if (!g) return;
+    if (!today()) S.days[dayKey()] = { energy: 2, tasks: buildTasks(2) };
+    const tid = "w-" + id;
+    if (today().tasks.some((t) => t.id === tid && !t.done)) { toast("Steht schon bei Heute."); return; }
+    today().tasks.unshift({ id: tid + (today().tasks.some((t) => t.id === tid) ? "-" + Date.now() : ""), name: g.name, hint: "Dein Wochenziel für heute.", tag: "Woche", pts: 15, level: 1, goalId: id, done: false });
+    save(); renderAll(); location.hash = "#heute"; toast("Steht jetzt oben bei Heute.");
+  }
+  async function editGoal(id) {
+    const g = S.week.goals.find((x) => x.id === id); if (!g) return;
+    const v = await ask("Wochenziel ändern", [
+      { name: "name", label: "Ziel", required: true, value: g.name },
+      { name: "target", label: "Wie oft pro Woche?", type: "number", min: 1, max: 7, value: g.target },
+    ]);
+    if (!v || !v.name) return;
+    const target = Math.min(7, Math.max(1, +v.target || 1));
+    g.name = v.name; g.target = target; g.count = Math.min(g.count, target);
+    const tpl = S.goalTemplates.find((x) => x.id === id); if (tpl) { tpl.name = v.name; tpl.target = target; }
+    save(); renderWeek();
+  }
+  async function deleteGoal(id) {
+    const g = S.week.goals.find((x) => x.id === id); if (!g) return;
+    const ok = await ask("Wochenziel entfernen?", [{ type: "note", label: `„${g.name}“ wird aus dieser und den nächsten Wochen entfernt.` }], "Entfernen");
+    if (!ok) return;
+    S.week.goals = S.week.goals.filter((x) => x.id !== id);
+    S.goalTemplates = S.goalTemplates.filter((x) => x.id !== id);
+    save(); renderWeek(); toast("Entfernt.");
+  }
   function renderCalendar() {
     const end = new Date(); end.setHours(12, 0, 0, 0);
     const start = monday(end); start.setDate(start.getDate() - 21);
@@ -497,11 +631,38 @@
     }
     return false;
   }
+  const TALK_LINES = {
+    erzaehlen: "Heute möchte ich vor allem erzählen. Hör mir bitte zuerst einfach zu.",
+    verstehen: "Heute möchte ich etwas besser verstehen, zum Beispiel was bei mir gerade passiert oder was bei Depression hilft.",
+    schritt: "Heute möchte ich einen kleinen nächsten Schritt finden, der zu meiner Kraft passt.",
+  };
+  const BASE_PROMPT = document.getElementById("prompt-text").textContent.trim();
+  function composedPrompt() {
+    const v = (document.querySelector('input[name="talk-goal"]:checked') || {}).value || "erzaehlen";
+    return `${BASE_PROMPT}\n\n${TALK_LINES[v]}`;
+  }
+  function renderPrompt() { $("#prompt-text").textContent = composedPrompt(); }
   async function copyPrompt() {
+    renderPrompt();
     const ok = await copyText($("#prompt-text").textContent, $("#prompt-text"));
     toast(ok ? "Kopiert. Jetzt in Claude oder ChatGPT einfügen." : "Bitte den Text markieren und kopieren.");
     if (!S.flags.talk) { S.flags.talk = true; checkStickers(); save(); renderStickers(); }
   }
+
+  // ---------- Jemanden um Gesellschaft bitten ----------
+  const COMPANY_TEXTS = [
+    "Heute ist ein schwerer Tag. Hast du später zehn Minuten zum Telefonieren?",
+    "Mir geht es heute nicht so gut. Magst du kurz vorbeikommen?",
+    "Kannst du mir heute einfach ein bisschen schreiben? Ich brauche gerade etwas Gesellschaft.",
+    "Hast du Lust, später mit mir einen kurzen Spaziergang zu machen?",
+  ];
+  function openCompany() {
+    $("#company-text").value = COMPANY_TEXTS[0];
+    $("#company-chips").innerHTML = COMPANY_TEXTS.map((t, i) => `<button type="button" class="chip-btn" data-company="${i}">${esc(["Telefonieren", "Vorbeikommen", "Schreiben", "Spazieren"][i])}</button>`).join("");
+    $("#company-share").hidden = !navigator.share;
+    updateWa(); $("#company-dialog").showModal();
+  }
+  function updateWa() { $("#company-wa").href = "https://wa.me/?text=" + encodeURIComponent($("#company-text").value); }
 
   // ---------- Teilen ----------
   const shareLink = () => S.share ? `${location.origin}/#freund/${S.share.id}` : "";
@@ -555,16 +716,30 @@
     scheduleShareSync();
     try {
       const res = await fetch(`/api/share/${S.share.id}`); const data = await res.json();
+      syncGiftedRewards(data);
       const hearts = (data.hearts || []).slice().reverse();
       $("#hearts").innerHTML = hearts.length ? hearts.map((h) => `<div class="heart">${heartSvg}<div><div class="small muted">${esc(new Date(h.at).toLocaleString("de-DE", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</div>${h.msg ? `<div>${esc(h.msg)}</div>` : ""}</div></div>`).join("") : '<p class="small muted">Noch keine Herzen. Sie erscheinen hier.</p>';
       S.share.seenHearts = (data.hearts || []).length; persist();
     } catch { $("#hearts").innerHTML = '<p class="small muted">Herzen konnten gerade nicht geladen werden.</p>'; }
   }
+  function syncGiftedRewards(data) {
+    let added = null;
+    for (const r of data.rewards || []) {
+      if (S.seenRewards.includes(r.id)) continue;
+      S.seenRewards.push(r.id);
+      S.rewards.push({ id: r.id, name: r.name, desc: r.from ? `Ein Geschenk von ${r.from}.` : "Ein Geschenk für dich.", cost: r.cost, bg: "s3", gift: true });
+      added = r;
+    }
+    if (added) {
+      S.rewards.sort((a, b) => a.cost - b.cost); persist(); renderRewards();
+      setTimeout(() => toast(`${added.from || "Jemand"} hat dir eine Belohnung geschenkt: ${added.name}`), 3500);
+    }
+  }
   async function checkNewHearts() {
     if (!S.share) return;
     try {
       const res = await fetch(`/api/share/${S.share.id}`); if (!res.ok) return;
-      const data = await res.json(); const n = (data.hearts || []).length;
+      const data = await res.json(); syncGiftedRewards(data); const n = (data.hearts || []).length;
       if (n > (S.share.seenHearts || 0)) {
         const last = data.hearts[data.hearts.length - 1];
         setTimeout(() => toast(last.msg ? `Ein Herz für dich: ${last.msg}` : "Jemand hat dir ein Herz geschickt."), 900);
@@ -577,7 +752,7 @@
   async function showFriend(id) {
     document.body.classList.add("friend");
     document.querySelectorAll(".tab").forEach((t) => (t.hidden = t.dataset.name !== "freund"));
-    $("#friend-card").hidden = true; $("#friend-heart").hidden = true;
+    $("#friend-card").hidden = true; $("#friend-heart").hidden = true; $("#friend-gift").hidden = true;
     $("#friend-lead").textContent = "Wird geladen …";
     try {
       const res = await fetch(`/api/share/${encodeURIComponent(id)}`); const data = await res.json();
@@ -597,6 +772,18 @@
         $("#friend-updated").textContent = s.updatedAt ? `Zuletzt aktualisiert: ${new Date(s.updatedAt).toLocaleString("de-DE", { weekday: "long", hour: "2-digit", minute: "2-digit" })}` : "";
         $("#friend-card").hidden = false; $("#friend-heart").hidden = false;
       }
+      $("#friend-gift").hidden = false;
+      $("#gift-send").onclick = async () => {
+        const name = $("#gift-name").value.trim();
+        if (!name) { toast("Schreib kurz, was du schenken möchtest."); $("#gift-name").focus(); return; }
+        $("#gift-send").disabled = true;
+        try {
+          const r = await fetch(`/api/share/${encodeURIComponent(id)}/reward`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, cost: +$("#gift-cost").value, from: $("#gift-from").value }) });
+          if (!r.ok) throw new Error();
+          $("#gift-name").value = ""; toast("Geschenkt. Es erscheint bei den Belohnungen.");
+        } catch { toast("Das hat gerade nicht geklappt."); }
+        setTimeout(() => ($("#gift-send").disabled = false), 2000);
+      };
       $("#heart-send").onclick = async () => {
         $("#heart-send").disabled = true;
         try {
@@ -688,6 +875,19 @@
     const l = e.target.closest("[data-later]"); if (l) return takeLater(l.dataset.later);
     const g = e.target.closest("[data-goal]"); if (g) { bumpGoal(g.dataset.goal, +g.dataset.d); checkStickers(); save(); return renderAll(); }
     const r = e.target.closest("[data-reward]"); if (r) return redeem(r.dataset.reward);
+    const np = e.target.closest("[data-nope]"); if (np) { openNope = np.dataset.nope; return renderToday(); }
+    const sm = e.target.closest("[data-smaller]"); if (sm) return onSmaller(sm.dataset.smaller);
+    const ot = e.target.closest("[data-other]"); if (ot) return onOther(ot.dataset.other);
+    const hd = e.target.closest("[data-hide]"); if (hd) return onHide(hd.dataset.hide);
+    const ag = e.target.closest("[data-again]"); if (ag) return onAgain(ag.dataset.again);
+    const sg = e.target.closest("[data-suggest]"); if (sg) return takeSuggest(sg.dataset.suggest);
+    const us = e.target.closest("[data-unsuggest]"); if (us) { S.dismissedSuggest.push(us.dataset.unsuggest + dayKey()); persist(); return renderSuggest(); }
+    const tg = e.target.closest("[data-today-goal]"); if (tg) return goalToToday(tg.dataset.todayGoal);
+    const eg = e.target.closest("[data-edit-goal]"); if (eg) return editGoal(eg.dataset.editGoal);
+    const dg = e.target.closest("[data-del-goal]"); if (dg) return deleteGoal(dg.dataset.delGoal);
+    if (e.target.closest("[data-open-company]")) return openCompany();
+    if (e.target.closest("[data-open-help]")) return $("#help-dialog").showModal();
+    const cc = e.target.closest("[data-company]"); if (cc) { $("#company-text").value = COMPANY_TEXTS[+cc.dataset.company]; return updateWa(); }
     const c = e.target.closest("[data-fill]");
     if (c) { const inp = document.querySelector(`#f-${c.dataset.fill}`); inp.value = c.dataset.val; inp.focus(); }
   });
@@ -713,7 +913,7 @@
     ]);
     if (!v || !v.name) return;
     const goal = { id: "cg-" + Date.now(), name: v.name, target: Math.min(7, Math.max(1, +v.target || 1)) };
-    S.customGoals.push(goal); ensureWeek(); S.week.goals.push({ ...goal, count: 0, rewarded: false }); S.week.allBonus = false;
+    S.goalTemplates.push(goal); ensureWeek(); S.week.goals.push({ ...goal, count: 0, rewarded: false }); S.week.allBonus = false;
     save(); renderWeek();
   };
   $("#add-reward").onclick = async () => {
@@ -738,6 +938,12 @@
   $("#export-btn").onclick = exportData;
   $("#import-file").addEventListener("change", (e) => e.target.files[0] && importData(e.target.files[0]));
   $("#help-open").onclick = () => $("#help-dialog").showModal();
+  $("#just-here").onclick = justHere;
+  document.querySelectorAll('input[name="talk-goal"]').forEach((r) => r.addEventListener("change", renderPrompt));
+  $("#company-text").addEventListener("input", updateWa);
+  $("#company-close").onclick = () => $("#company-dialog").close();
+  $("#company-copy").onclick = async () => toast((await copyText($("#company-text").value)) ? "Kopiert. Jetzt in eine Nachricht einfügen." : "Bitte den Text markieren und kopieren.");
+  $("#company-share").onclick = () => navigator.share && navigator.share({ text: $("#company-text").value }).catch(() => {});
   $("#help-close").onclick = () => $("#help-dialog").close();
 
   // ---------- Start ----------
@@ -748,5 +954,5 @@
   if (!location.hash.startsWith("#freund/") && S.ui.lastVisit !== dayKey()) {
     S.ui.visits = (S.ui.visits || 0) + 1; S.ui.lastVisit = dayKey(); persist();
   }
-  ensureWeek(); renderLearn(); renderAll(); route(); checkNewHearts();
+  ensureWeek(); renderLearn(); renderPrompt(); renderAll(); route(); checkNewHearts();
 })();

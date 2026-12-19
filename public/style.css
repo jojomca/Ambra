@@ -257,3 +257,27 @@ textarea.field{resize:vertical; line-height:1.6}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none !important; transition:none !important}
 }
+
+/* Runde 3 */
+.task-wrap{display:flex; flex-direction:column; gap:6px}
+.task-more{display:flex; flex-wrap:wrap; gap:6px 14px; padding:0 6px}
+.link-btn{font:inherit; font-size:14px; font-weight:600; color:var(--ink-soft); background:transparent; border:none; padding:8px 4px; min-height:40px; cursor:pointer; text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--secondary)}
+.link-btn:hover{color:var(--primary)}
+.link-btn.on{color:var(--accent); text-decoration:none}
+.nope{display:flex; flex-wrap:wrap; gap:8px; padding:4px 6px 2px}
+.nope .btn{min-height:40px; padding:6px 14px; font-size:15px}
+.low-mode{background:var(--primary-soft); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px}
+.choice{border:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
+.choice legend{font-weight:600; margin-bottom:6px; padding:0}
+.choice-opt{display:flex; align-items:center; gap:10px; padding:12px 14px; border:1px solid var(--line); border-radius:14px; cursor:pointer; min-height:48px}
+.choice-opt:has(input:checked){background:var(--primary-soft); border-color:var(--secondary)}
+.choice-opt input{accent-color:var(--primary); width:18px; height:18px}
+.dialog-actions.wrap{flex-wrap:wrap}
+.dialog textarea{margin-top:6px}
+.heart{display:flex; gap:12px; align-items:center; padding:12px 14px; background:var(--primary-soft); border-radius:18px}
+.heart .heart-icon{flex:none; width:40px; height:40px; border-radius:50%; background:var(--card); display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-press)}
+.heart .heart-icon path{fill:var(--primary)}
+.heart .heart-icon .shine{fill:var(--card)}
+.heart-btn-icon path{fill:var(--on-dark)}
+.gift-tag{font-size:13px; color:var(--ink-soft); font-weight:600}
+.goal-btns{flex-wrap:wrap}

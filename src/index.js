@@ -123,7 +123,7 @@ export class ShareBox {
 
     if (op === "create") {
       const { key } = await request.json();
-      await this.storage.put("data", { key, summary: null, hearts: [], created: Date.now() });
+      await this.storage.put("data", { key, summary: null, hearts: [], rewards: [], created: Date.now() });
       return json({ ok: true });
     }
     if (!data) return json({ error: "Diesen Link gibt es nicht mehr." }, 404);
@@ -138,6 +138,18 @@ export class ShareBox {
       await this.storage.put("data", data);
       return json({ ok: true });
     }
+    if (op === "reward") {
+      let body = {}; try { body = await request.json(); } catch {}
+      const name = typeof body.name === "string" ? body.name.trim().slice(0, 60) : "";
+      const from = typeof body.from === "string" ? body.from.trim().slice(0, 30) : "";
+      const cost = Math.round(Number(body.cost));
+      if (!name || !(cost >= 10 && cost <= 5000)) return json({ error: "Bitte Name und Punkte angeben." }, 400);
+      data.rewards = data.rewards || [];
+      data.rewards.push({ id: "p-" + randomId(8), name, from, cost, at: Date.now() });
+      data.rewards = data.rewards.slice(-30);
+      await this.storage.put("data", data);
+      return json({ ok: true });
+    }
     if (op === "heart") {
       let body = {}; try { body = await request.json(); } catch {}
       const msg = typeof body.msg === "string" ? body.msg.trim().slice(0, 140) : "";
@@ -147,7 +159,7 @@ export class ShareBox {
       return json({ ok: true });
     }
     // lesen
-    return json({ summary: data.summary, hearts: data.hearts.slice(-20) });
+    return json({ summary: data.summary, hearts: data.hearts.slice(-20), rewards: (data.rewards || []).slice(-30) });
   }
 }
 
@@ -170,8 +182,8 @@ async function handleShare(request, env, url) {
   if (!/^[a-z0-9]{10}$/.test(id)) return json({ error: "Ungültiger Link." }, 400);
   const stub = env.SHARES.get(env.SHARES.idFromName(id));
   const fwd = (op, init = {}) => stub.fetch(`https://share/?op=${op}`, init);
-  if (parts[3] === "heart" && request.method === "POST") {
-    return fwd("heart", { method: "POST", body: await request.text() });
+  if ((parts[3] === "heart" || parts[3] === "reward") && request.method === "POST") {
+    return fwd(parts[3], { method: "POST", body: await request.text() });
   }
   if (request.method === "GET") return fwd("read");
   const key = request.headers.get("x-share-key") || "";

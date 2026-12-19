@@ -67,7 +67,16 @@
       <div class="bar" id="day-progress"><div class="bar-fill" id="day-bar"></div></div>
       <ul class="task-list" id="task-list"></ul>
 
-      <div class="own-nudge">
+      <div class="low-mode" id="low-mode" hidden>
+        <p>Heute reicht eine einzige Sache. Oder auch gar keine. Dass du hier bist, zählt schon.</p>
+        <div class="row-gap">
+          <button class="btn primary-btn" id="just-here">Heute nur kurz hier sein</button>
+          <button class="btn" data-open-company>Jemanden um Gesellschaft bitten</button>
+          <button class="btn ghost" data-open-help>Mir geht es sehr schlecht</button>
+        </div>
+      </div>
+
+      <div class="own-nudge" id="own-nudge">
         <p><strong>Was würde dir heute guttun?</strong> Eigene Aufgaben zählen genauso. Du kennst dich am besten.</p>
         <button class="btn primary-btn" id="add-task">Eigene Aufgabe</button>
       </div>
@@ -87,8 +96,14 @@
     <aside class="side-col">
       <section class="card soft-green" aria-labelledby="h-why">
         <h2 id="h-why">Erst machen, dann kommt die Kraft</h2>
-        <p>Bei Depression kommt die Motivation oft nicht von allein. Eine winzige Handlung zuerst, das bessere Gefühl danach. Darauf beruht die Verhaltensaktivierung, eine gut untersuchte Methode.</p>
+        <p>Bei Depression kommt die Motivation oft nicht von allein. Viele erleben, dass eine kleine Handlung leichter fällt als gedacht und manchmal etwas in Bewegung bringt. Ob eine bestimmte Aufgabe heute hilft, kann niemand versprechen. Die Idee stammt aus der Verhaltensaktivierung, die in Studien über mehrere Wochen untersucht wurde.</p>
         <a class="btn primary-btn" href="#verstehen">Mehr verstehen</a>
+      </section>
+
+      <section class="card" id="diary-suggest" aria-labelledby="h-suggest" hidden>
+        <h2 id="h-suggest">Aus deinem Tagebuch</h2>
+        <p class="muted small">Ideen aus dem, was du geschrieben hast. Nur auf deinem Gerät ausgewertet.</p>
+        <ul class="later-list" id="suggest-list"></ul>
       </section>
 
       <section class="card" aria-labelledby="h-note">
@@ -227,13 +242,19 @@
   <div class="card">
     <h2>So geht es</h2>
     <p class="pill-warm">Noch in Bearbeitung</p>
+    <fieldset class="choice">
+      <legend>Was möchtest du heute?</legend>
+      <label class="choice-opt"><input type="radio" name="talk-goal" value="erzaehlen" checked> Ich möchte erzählen</label>
+      <label class="choice-opt"><input type="radio" name="talk-goal" value="verstehen"> Ich möchte etwas verstehen</label>
+      <label class="choice-opt"><input type="radio" name="talk-goal" value="schritt"> Ich möchte einen kleinen nächsten Schritt</label>
+    </fieldset>
     <ol class="steps">
-      <li>Kopiere den Text unten.</li>
-      <li>Öffne Claude oder ChatGPT und füge ihn als erste Nachricht ein.</li>
+      <li>Tippe auf „Text kopieren“.</li>
+      <li>Öffne Claude oder ChatGPT und füge den Text als erste Nachricht ein.</li>
       <li>Schreib darunter, wie es dir heute geht. Ein Satz reicht.</li>
     </ol>
     <button class="btn primary-btn" id="copy-prompt">Text kopieren</button>
-    <div class="prompt-box" id="prompt-text" tabindex="0" aria-label="Text für die KI">Ich möchte mit dir auf Deutsch über depressive Gefühle sprechen. Was mir besonders zu schaffen macht, ist eine innere Leere und das Gefühl, auf der Stelle zu treten. Manchmal weiß ich selbst nicht genau, was mir fehlt oder was mir helfen würde. Dann möchte ich trotzdem mit dir reden können, auch wenn ich nur einen Satz schreibe.
+    <div class="prompt-box" id="prompt-text" tabindex="0" aria-label="Text für die KI">Ich möchte mit dir auf Deutsch über depressive Gefühle sprechen. Mir geht es gerade nicht gut. Manchmal weiß ich selbst nicht genau, was mir fehlt oder was mir helfen würde. Dann möchte ich trotzdem mit dir reden können, auch wenn ich nur einen Satz schreibe.
 
 Wie du mir zuhören sollst
 
@@ -280,14 +301,21 @@ Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, w
       <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Claude öffnen</a>
       <a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT öffnen</a>
     </div>
-    <p class="small muted">Eine KI ist keine Therapeutin. Was du dort schreibst, geht an den jeweiligen Anbieter, nicht an Ambra. Wenn es dir sehr schlecht geht, nutze bitte den Knopf ganz unten.</p>
+    <p class="small muted" id="prompt-extra"></p>
+    <p class="small muted">Eine KI ist keine Therapeutin. Was du dort schreibst, geht an den jeweiligen Anbieter, nicht an Ambra. </p>
+    <button class="btn ghost" data-open-help>Mir geht es gerade sehr schlecht</button>
+  </div>
+  <div class="card">
+    <h2>Lieber mit einem Menschen reden</h2>
+    <p class="small">Die ersten Worte sind oft das Schwerste. Hier ist ein Text, den du anpassen und an jemanden schicken kannst, dem du vertraust.</p>
+    <button class="btn primary-btn" data-open-company>Jemanden um Gesellschaft bitten</button>
   </div>
 </section>
 
 <section id="tab-teilen" class="tab" data-name="teilen" hidden>
   <div class="section-head">
     <h1>Mit einem Menschen teilen</h1>
-    <p class="lead">Dein Partner oder eine Freundin bekommt einen Link. Dort steht nur, was du heute und diese Woche geschafft hast, und die Person kann dir ein Herz schicken.</p>
+    <p class="lead">Dein Partner oder eine Freundin bekommt einen Link. Dort steht nur, was du heute und diese Woche geschafft hast. Die Person kann dir ein Herz schicken oder dir eine Belohnung schenken.</p>
   </div>
   <div class="card" id="share-off">
     <h2>Was geteilt wird</h2>
@@ -335,6 +363,22 @@ Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, w
     <button class="btn primary-btn" id="heart-send">Herz schicken</button>
     <p class="small muted">Kleine Schritte feiern hilft mehr als Ratschläge. Wie du gut unterstützen kannst, steht bei <a href="#verstehen">Verstehen</a>.</p>
   </div>
+  <div class="card" id="friend-gift">
+    <h2 class="h-small">Eine Belohnung schenken</h2>
+    <p class="small">Denk dir etwas aus, das du für sie oder ihn tun möchtest. Es erscheint bei den Belohnungen und kann mit Punkten eingelöst werden.</p>
+    <label for="gift-name" class="field-label">Was schenkst du?</label>
+    <input id="gift-name" class="field" maxlength="60" placeholder="zum Beispiel Ich koche dein Lieblingsessen">
+    <label for="gift-cost" class="field-label">Wie viele Punkte?</label>
+    <select id="gift-cost" class="field">
+      <option value="60">60 Punkte, eine Kleinigkeit</option>
+      <option value="150" selected>150 Punkte</option>
+      <option value="300">300 Punkte</option>
+      <option value="600">600 Punkte, etwas Großes</option>
+    </select>
+    <label for="gift-from" class="field-label">Von wem?</label>
+    <input id="gift-from" class="field" maxlength="30" placeholder="Dein Name">
+    <button class="btn primary-btn" id="gift-send">Belohnung schenken</button>
+  </div>
 </section>
 
 </main>
@@ -373,6 +417,19 @@ Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, w
       <button class="btn primary-btn" value="ok" type="submit" id="form-ok">Speichern</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="company-dialog" class="dialog">
+  <h2>Jemanden um Gesellschaft bitten</h2>
+  <label for="company-text">Deine Nachricht, du kannst sie ändern</label>
+  <textarea id="company-text" class="field" rows="4" maxlength="400"></textarea>
+  <div class="chips" id="company-chips"></div>
+  <div class="dialog-actions wrap">
+    <button class="btn ghost" id="company-close">Schließen</button>
+    <button class="btn" id="company-copy">Kopieren</button>
+    <a class="btn" id="company-wa" target="_blank" rel="noopener">WhatsApp</a>
+    <button class="btn primary-btn" id="company-share" hidden>Senden</button>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
