@@ -1283,7 +1283,7 @@
       today: d ? d.tasks.filter((t) => t.done).map((t) => t.name).slice(0, 20) : [],
       weekWins: wins,
       signal: S.signal === dayKey(),
-      goals: S.week.goals.map((g) => ({ name: g.name, count: g.count, target: g.target })).slice(0, 8),
+      goals: S.week.goals.filter((g) => g.count > 0).map((g) => ({ name: g.name, count: g.count, target: g.target })).slice(0, 8),
     };
   }
   let shareTimer;
@@ -1374,9 +1374,15 @@
         $("#friend-title").textContent = `Kleine Siege von ${who}`;
         $("#friend-lead").textContent = `${who} nutzt Ambra, um an schweren Tagen kleine Schritte zu schaffen. Hier steht, was ${who} mit dir teilen möchte.`;
         const isToday = s.date === dayKey();
-        $("#friend-today").innerHTML = isToday && s.today.length ? s.today.map((t) => `<li>${esc(t)}</li>`).join("") : `<li class="muted">Heute noch nichts abgehakt. Das ist völlig okay.</li>`;
-        $("#friend-week").textContent = `${s.weekWins} ${s.weekWins === 1 ? "Tag" : "Tage"} mit einem kleinen Sieg.`;
-        $("#friend-goals").innerHTML = (s.goals || []).map((g) => `<div class="goal"><div class="goal-top"><span>${esc(g.name)}</span><span class="num">${g.count}/${g.target}</span></div></div>`).join("");
+        // Der Partner sieht nur, was geschafft wurde. Keine Nullen, keine offenen Ziele.
+        const todayDone = isToday ? s.today || [] : [];
+        const goalsDone = (s.goals || []).filter((g) => g.count > 0);
+        $("#friend-today-box").hidden = !todayDone.length;
+        $("#friend-today").innerHTML = todayDone.map((t) => `<li>${esc(t)}</li>`).join("");
+        $("#friend-week-box").hidden = !(s.weekWins > 0 || goalsDone.length);
+        $("#friend-week").textContent = s.weekWins > 0 ? `${s.weekWins} ${s.weekWins === 1 ? "Tag" : "Tage"} mit einem kleinen Sieg.` : "";
+        $("#friend-goals").innerHTML = goalsDone.map((g) => `<li>${esc(g.name)}: ${g.count >= g.target ? "geschafft" : g.count === 1 ? "schon einmal" : `schon ${g.count} Mal`}</li>`).join("");
+        $("#friend-empty").hidden = !$("#friend-today-box").hidden || !$("#friend-week-box").hidden;
         $("#friend-updated").textContent = s.updatedAt ? `Zuletzt aktualisiert: ${new Date(s.updatedAt).toLocaleString("de-DE", { weekday: "long", hour: "2-digit", minute: "2-digit" })}` : "";
         $("#friend-card").hidden = false; $("#friend-heart").hidden = false;
         $("#friend-signal").hidden = !(s.signal && s.date === dayKey());
