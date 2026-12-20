@@ -113,8 +113,12 @@ const randomId = (len) => {
   return Array.from(bytes, (b) => abc[b % abc.length]).join("");
 };
 
+const SHARE_TTL = 60 * 24 * 60 * 60 * 1000; // 60 Tage ohne Aktualisierung, dann wird alles gelöscht
+
 export class ShareBox {
   constructor(state) { this.storage = state.storage; }
+
+  async alarm() { await this.storage.deleteAll(); }
 
   async fetch(request) {
     const url = new URL(request.url);
@@ -124,6 +128,7 @@ export class ShareBox {
     if (op === "create") {
       const { key } = await request.json();
       await this.storage.put("data", { key, summary: null, hearts: [], rewards: [], created: Date.now() });
+      await this.storage.setAlarm(Date.now() + SHARE_TTL);
       return json({ ok: true });
     }
     if (!data) return json({ error: "Diesen Link gibt es nicht mehr." }, 404);
@@ -136,6 +141,7 @@ export class ShareBox {
       let summary; try { summary = JSON.parse(text); } catch { return json({ error: "Ungültig." }, 400); }
       data.summary = { ...summary, updatedAt: Date.now() };
       await this.storage.put("data", data);
+      await this.storage.setAlarm(Date.now() + SHARE_TTL);
       return json({ ok: true });
     }
     if (op === "reward") {

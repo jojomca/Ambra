@@ -292,9 +292,14 @@
   const checkSvg = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><polyline points="3,9.5 7.5,14 15,4.5" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const heartSvg = '<span class="heart-icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5c-.4 0-.8-.1-1.1-.4C7.3 17.2 3 13.6 3 9.4 3 6.6 5.1 4.5 7.7 4.5c1.7 0 3.2.9 4.3 2.3 1.1-1.4 2.6-2.3 4.3-2.3 2.6 0 4.7 2.1 4.7 4.9 0 4.2-4.3 7.8-7.9 10.7-.3.3-.7.4-1.1.4z"/><ellipse class="shine" cx="8" cy="8.6" rx="1.6" ry="1.1" transform="rotate(-30 8 8.6)"/></svg></span>';
 
+  function showPoints() {
+    $("#points").textContent = S.points;
+    $("#points-pill").hidden = !(S.points > 0);
+  }
+
   // ---------- Navigation ----------
-  const TABS = ["heute", "woche", "tagebuch", "belohnungen", "verstehen", "mehr", "reden", "teilen", "ueber", "koerper", "notfall", "bericht"];
-  const NAV_PARENT = { reden: "mehr", teilen: "mehr", verstehen: "mehr", ueber: "mehr", koerper: "mehr", notfall: "mehr", bericht: "mehr" };
+  const TABS = ["heute", "woche", "tagebuch", "belohnungen", "verstehen", "mehr", "reden", "teilen", "ueber", "koerper", "notfall", "bericht", "rechtliches"];
+  const NAV_PARENT = { reden: "mehr", teilen: "mehr", verstehen: "mehr", ueber: "mehr", koerper: "mehr", notfall: "mehr", bericht: "mehr", rechtliches: "mehr" };
   function route() {
     const h = location.hash.slice(1);
     if (h.startsWith("freund/")) return showFriend(h.split("/")[1]);
@@ -314,7 +319,7 @@
     if (name === "notfall") renderKit();
     if (name === "bericht") renderReport();
     if (name === "verstehen") renderCourse();
-    if (name === "woche") renderInsights();
+    if (name === "woche") { renderInsights(); renderLater(); }
     if (name === "koerper") { renderSport(); renderRecipes(); }
     window.scrollTo(0, 0);
   }
@@ -458,7 +463,7 @@
     const again = new Set((S.again[d.energy] || []).map((f) => f.id));
     $("#low-mode").hidden = d.energy !== 1;
     // An Tagen mit fast keiner Kraft bleibt die Seite bewusst leer: nur Grundaufgaben und Hilfe.
-    ["#own-nudge", "#together", "#routines", "#later", "#more-task"].forEach((sel) => ($(sel).hidden = d.energy === 1));
+    ["#starters", "#more-task", "#add-task"].forEach((sel) => ($(sel).hidden = d.energy === 1));
     const row = (t) => `
       <li class="task-wrap"><div class="task-row"><button class="task ${t.done ? "done" : ""}" data-task="${esc(t.id)}" aria-pressed="${t.done}">
         <span class="box">${t.done ? checkSvg : ""}</span>
@@ -481,8 +486,12 @@
     $("#done-summary").textContent = `Erledigt für heute (${doneT.length})`;
     $("#done-list").innerHTML = doneT.map(row).join("");
 
+    renderLater();
+  }
+  function renderLater() {
+    const d = today();
     $("#later-list").innerHTML = LATER.map((l) => {
-      const taken = d.tasks.some((t) => t.id === l.id);
+      const taken = !!d && d.tasks.some((t) => t.id === l.id);
       return `<li class="later-item"><span>${esc(l.name)} <span class="muted small">+${ptsFor({ ...l, big: true })}</span></span>
         <button class="btn" data-later="${esc(l.id)}" ${taken ? "disabled" : ""}>${taken ? "Dabei" : "Heute dazu"}</button></li>`;
     }).join("");
@@ -496,10 +505,10 @@
       const k = dayKey(d); const on = hasWin(S.days[k]); if (on) wins++;
       return `<div class="wd ${on ? "on" : ""} ${k === dayKey() ? "today" : ""}"><span></span>${n}</div>`;
     }).join("");
+    $("#week-card").hidden = wins === 0;
     $("#days-count").textContent = wins;
-    $("#week-note").textContent = wins === 0
-      ? "Noch nichts diese Woche? Völlig okay. Ein einziger Haken reicht für den ersten Punkt."
-      : "Kein Tag geht verloren. Jeder Tag mit einem Haken zählt, egal wann.";
+    $("#days-sub").textContent = wins === 1 ? "Tag mit einem kleinen Sieg" : "Tage mit einem kleinen Sieg";
+    $("#week-note").textContent = "Kein Tag geht verloren. Jeder Tag mit einem Haken zählt, egal wann.";
   }
 
   // ---------- Vorschläge aus dem Tagebuch ----------
@@ -597,7 +606,7 @@
   function renderProfileNudge() {
     const last = S.ui.profileNudge ? fromKey(S.ui.profileNudge) : null;
     const days = last ? (fromKey(dayKey()) - last) / 86400000 : 99;
-    $("#profile-nudge").hidden = answered() >= 8 || days < 3;
+    $("#profile-nudge").hidden = answered() >= 8 || days < 3 || (S.ui.visits || 0) < 2;
   }
   const list = (v) => (v || "").split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean);
   const JOY_TASKS = {
@@ -649,7 +658,7 @@
       <strong>${esc(it.name)}</strong><span class="small muted">Kürzere Variante: ${esc(it.short)}</span>
       <div class="row-gap">${it.done ? '<span class="small">Geschafft. Stark.</span><button class="link-btn" data-sport-undo="' + it.id + '">Zurück</button>' : `<button class="btn" data-sport-done="${it.id}">Geschafft</button><button class="btn" data-sport-today="${it.id}">Heute vornehmen</button>`}</div></li>`).join("");
     $("#body-profile-hint").innerHTML = (S.profile.sports || []).length || S.profile.diet ? "" : 'Tipp: Unter <a href="#ueber">Über mich</a> kannst du angeben, welche Bewegung du magst und was du isst. Dann passen die Vorschläge besser.';
-    const done = n; $("#body-mini").textContent = `Bewegung diese Woche: ${done} von 3. Dazu einfache Rezepte, die zu dir passen.`;
+    
   }
   function sportDone(id, val = true) {
     ensureSport(); const it = S.sport.items.find((x) => x.id === id); if (!it || it.done === val) return;
@@ -773,10 +782,19 @@
   }
 
   // ---------- Bescheid sagen ----------
+  function openSupport() {
+    const sent = S.signal === dayKey();
+    $("#sup-signal-title").textContent = sent ? "Heute schon Bescheid gesagt" : "Sagen, dass heute ein schwerer Tag ist";
+    $("#sup-signal-text").textContent = !S.share
+      ? "Dafür richtest du einmal einen Link für deinen Menschen ein. Das dauert eine Minute."
+      : sent ? "Tippen, um es zurückzunehmen." : "Erscheint ganz oben auf der Seite, die dein Mensch über deinen Link sieht.";
+    $("#support-dialog").showModal();
+  }
   function sendSignal() {
-    S.signal = dayKey(); save();
-    if (S.share) toast("Dein Mensch sieht es, sobald er deinen Link öffnet.");
-    openCompany("Heute ist ein schwerer Tag. Magst du dich kurz bei mir melden?");
+    if (!S.share) { $("#support-dialog").open && $("#support-dialog").close(); location.hash = "#teilen"; toast("Richte zuerst den Link ein. Danach geht Bescheid sagen mit einem Tipp."); return; }
+    if (S.signal === dayKey()) { S.signal = null; save(); toast("Zurückgenommen."); }
+    else { S.signal = dayKey(); save(); toast("Erledigt. Dein Mensch sieht es auf seiner Seite. Schreiben kannst du zusätzlich."); }
+    if ($("#support-dialog").open) $("#support-dialog").close();
   }
 
   // ---------- Gemeinsam anfangen ----------
@@ -789,9 +807,13 @@
     let count = 0;
     try { const r = await fetch("/api/together", { method: "POST" }); count = (await r.json()).count || 0; } catch {}
     $("#td-count").textContent = count > 1 ? `Du und ${count - 1} ${count - 1 === 1 ? "anderer Mensch" : "andere"} in den letzten zehn Minuten` : "Du fängst an. Andere kommen dazu.";
-    let left = 300; const show = () => ($("#td-timer").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`);
-    show(); clearInterval(tdTimer);
-    tdTimer = setInterval(() => { left--; show(); if (left <= 0) { clearInterval(tdTimer); $("#together-dialog").close(); toast("Fünf Minuten geschafft. Egal, wie weit du gekommen bist."); } }, 1000);
+    const end = Date.now() + 5 * 60 * 1000;
+    const tick = () => {
+      const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+      $("#td-timer").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+      if (left <= 0) { clearInterval(tdTimer); $("#together-dialog").close(); toast("Fünf Minuten geschafft. Egal, wie weit du gekommen bist."); }
+    };
+    tick(); clearInterval(tdTimer); tdTimer = setInterval(tick, 500);
     $("#together-dialog").showModal();
   }
 
@@ -801,7 +823,20 @@
     { id: "abend", name: "Kleiner Abend", steps: ["gesicht", "zaehne", "schlafzeit"], time: "21:30" },
     { id: "raus", name: "Kurz raus", steps: ["kleidung", "balkon", "wasser"], time: "14:00" },
   ];
+  function routineForNow() {
+    const h = new Date().getHours();
+    return ROUTINES.find((r) => r.id === (h < 11 ? "morgen" : h < 17 ? "raus" : "abend"));
+  }
+  function renderRoutineNow() {
+    const r = routineForNow(); const d = today();
+    const taken = !d || r.steps.every((sid) => d.tasks.some((t) => t.id === sid));
+    $("#routine-now").hidden = taken;
+    if (taken) return;
+    $("#routine-now").innerHTML = `<span class="small"><strong>${esc(r.name)}</strong>, passend zur Tageszeit<br>${r.steps.map((id) => esc(POOL.find((p) => p.id === id).name)).join(", ")}</span>
+      <button class="btn" data-routine="${r.id}">Übernehmen</button>`;
+  }
   function renderRoutines() {
+    renderRoutineNow();
     $("#routine-list").innerHTML = ROUTINES.map((r) => `<li class="later-item routine"><span><strong>${esc(r.name)}</strong><br><span class="small muted">${r.steps.map((id) => esc(POOL.find((p) => p.id === id).name)).join(", ")}</span></span>
       <span class="row-gap"><button class="btn" data-routine="${r.id}">Heute übernehmen</button><button class="link-btn" data-routine-cal="${r.id}">Tägliche Erinnerung</button></span></li>`).join("");
   }
@@ -878,6 +913,9 @@
   ];
   function renderKit() {
     S.kit ??= {};
+    const filled = KIT.filter((q) => (S.kit[q.id] || "").trim());
+    $("#kit-own").hidden = !filled.length;
+    $("#kit-own").innerHTML = filled.length ? `<h2 class="h-small">Was du dir aufgeschrieben hast</h2>${filled.map((q) => `<p class="small"><strong>${esc(q.label)}</strong><br>${esc(S.kit[q.id])}</p>`).join("")}` : "";
     $("#kit-form").innerHTML = KIT.map((q, i) => `<div class="q"><label for="k-${q.id}">${i + 1}. ${esc(q.label)}</label><textarea id="k-${q.id}" name="${q.id}" class="field" rows="2" maxlength="600" placeholder="${esc(q.ph)}">${esc(S.kit[q.id] || "")}</textarea></div>`).join("") + '<p class="small muted">Wird automatisch gespeichert.</p>';
   }
 
@@ -1033,7 +1071,7 @@
     const d = diaryDay(k);
     if (!d.rewarded) {
       d.rewarded = true; addPoints(5); S.flags.diary = true; checkStickers();
-      $("#points").textContent = S.points; renderStickers(); renderRewards();
+      showPoints(); renderStickers(); renderRewards();
       return true;
     }
     return false;
@@ -1135,7 +1173,7 @@
       $("#sd-name").textContent = n.st.name; $("#sd-line").textContent = n.st.line;
       $("#sd-points").textContent = "";
     }
-    $("#points").textContent = S.points; renderStickers();
+    showPoints(); renderStickers();
     dlg.showModal();
   }
   function nextSticker() {
@@ -1253,7 +1291,8 @@
     if (!S.share) return;
     clearTimeout(shareTimer);
     shareTimer = setTimeout(() => {
-      fetch(`/api/share/${S.share.id}`, { method: "PUT", headers: { "content-type": "application/json", "x-share-key": S.share.key }, body: JSON.stringify(shareSummary()) }).catch(() => {});
+      fetch(`/api/share/${S.share.id}`, { method: "PUT", headers: { "content-type": "application/json", "x-share-key": S.share.key }, body: JSON.stringify(shareSummary()) })
+        .then((res) => { if (res.status === 404) { S.share = null; persist(); } }).catch(() => {});
     }, 1200);
   }
   async function createShare() {
@@ -1457,7 +1496,8 @@
     const tg = e.target.closest("[data-today-goal]"); if (tg) return goalToToday(tg.dataset.todayGoal);
     const eg = e.target.closest("[data-edit-goal]"); if (eg) return editGoal(eg.dataset.editGoal);
     const dg = e.target.closest("[data-del-goal]"); if (dg) return deleteGoal(dg.dataset.delGoal);
-    if (e.target.closest("[data-open-company]")) return openCompany();
+    if (e.target.closest("[data-open-company]")) { if ($("#support-dialog").open) $("#support-dialog").close(); return openCompany(); }
+    if (e.target.closest("[data-support]")) return openSupport();
     const fl = e.target.closest("[data-feel]"); if (fl) return setFeel(fl.dataset.feel);
     if (e.target.closest("[data-signal]")) return sendSignal();
     const ro = e.target.closest("[data-routine]"); if (ro) return takeRoutine(ro.dataset.routine);
@@ -1524,6 +1564,9 @@
   $("#help-open").onclick = () => $("#help-dialog").showModal();
   $("#just-here").onclick = justHere;
   $("#together-btn").onclick = startTogether;
+  $("#sup-signal").onclick = sendSignal;
+  $("#support-close").onclick = () => $("#support-dialog").close();
+  document.querySelector('#support-dialog a[href="#notfall"]').addEventListener("click", () => $("#support-dialog").close());
   $("#td-stop").onclick = () => $("#together-dialog").close();
   $("#together-dialog").addEventListener("close", () => clearInterval(tdTimer));
   $("#letter-save").onclick = saveLetter;
@@ -1547,11 +1590,25 @@
 
   // ---------- Start ----------
   function renderAll() {
-    $("#points").textContent = S.points;
+    showPoints();
     renderToday(); renderWeekCard(); renderWeek(); renderRewards(); renderRewardIdeas(); renderStickers(); renderInstall(); renderProfileNudge(); renderSport();
   }
   if (!location.hash.startsWith("#freund/") && S.ui.lastVisit !== dayKey()) {
     S.ui.visits = (S.ui.visits || 0) + 1; S.ui.lastVisit = dayKey(); persist();
   }
-  ensureWeek(); renderLearn(); renderPrompt(); renderAll(); route(); checkNewHearts();
+  // Beim ersten Öffnen eines Tages kommt immer zuerst die Frage nach der Kraft.
+  const ASK_FIRST = ["", "heute", "woche", "tagebuch", "belohnungen", "mehr", "koerper", "verstehen", "ueber"];
+  function askFirst() {
+    if (!today() && ASK_FIRST.includes(location.hash.slice(1))) history.replaceState(null, "", "#heute");
+  }
+  let renderedDay = dayKey();
+  function checkNewDay() {
+    if (location.hash.startsWith("#freund/") || dayKey() === renderedDay) return;
+    renderedDay = dayKey(); ensureWeek(); askFirst(); renderAll(); route();
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkNewDay(); });
+  window.addEventListener("focus", checkNewDay);
+  setInterval(checkNewDay, 60 * 1000);
+
+  ensureWeek(); askFirst(); renderLearn(); renderPrompt(); renderAll(); route(); checkNewHearts();
 })();

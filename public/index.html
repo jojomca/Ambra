@@ -11,9 +11,7 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ambra">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600&family=Schibsted+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -28,12 +26,12 @@
     <a href="#heute" data-tab="heute">Heute</a>
     <a href="#woche" data-tab="woche">Woche</a>
     <a href="#tagebuch" data-tab="tagebuch">Tagebuch</a>
-    <a href="#belohnungen" data-tab="belohnungen">Belohnungen</a>
+    <a href="#belohnungen" data-tab="belohnungen">Punkte</a>
     <a href="#koerper" data-tab="koerper">Bewegung &amp; Essen</a>
     <a href="#verstehen" data-tab="verstehen">Verstehen</a>
     <a href="#mehr" data-tab="mehr">Mehr</a>
   </nav>
-  <a href="#belohnungen" class="points-pill" aria-live="polite" aria-label="Deine Punkte">
+  <a href="#belohnungen" class="points-pill" id="points-pill" hidden aria-live="polite" aria-label="Deine Punkte">
     <svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle class="pp-bg" cx="15" cy="15" r="13"/><path class="pp-star" d="M15 8.5l1.9 4 4.4.5-3.3 3 .9 4.3L15 18.1l-3.9 2.2.9-4.3-3.3-3 4.4-.5z"/></svg>
     <span id="points" class="num">0</span><span class="pts-word">Punkte</span>
   </a>
@@ -45,7 +43,6 @@
   <div class="hero">
     <p class="date" id="today-date"></p>
     <h1 id="greeting">Hallo.<br>Heute zählt jeder kleine Sieg.</h1>
-    <p class="lead">Du musst heute nicht alles schaffen. Nur das Nächste.</p>
   </div>
 
   <div class="card soft-violet letter-card" id="letter-card" hidden>
@@ -55,7 +52,7 @@
   </div>
 
   <div class="card checkin" id="checkin">
-    <h2>Wie viel Kraft hast du gerade?</h2>
+    <h2>Wie viel Kraft hast du heute?</h2>
     <p class="muted">Ehrlich ist hier genau richtig. Danach richten sich deine Aufgaben.</p>
     <div class="energy-row" role="group" aria-label="Kraft heute">
       <button class="btn energy" data-energy="1"><span class="e-dot e1"></span>Fast keine</button>
@@ -68,7 +65,7 @@
     <section class="card tasks-card" aria-labelledby="h-tasks">
       <div class="row-between">
         <h2 id="h-tasks">Heute</h2>
-        <span class="num" id="task-count"></span>
+        <span class="num muted" id="task-count"></span>
       </div>
       <p class="muted" id="energy-note"></p>
       <details class="feel" id="feel">
@@ -85,98 +82,73 @@
 
       <div class="low-mode" id="low-mode" hidden>
         <p>Heute reicht eine einzige Sache aus der Liste. Oder auch gar keine. Dass du hier bist, zählt schon.</p>
-        <div class="row-gap">
-          <button class="btn primary-btn" id="just-here">Heute nur kurz hier sein</button>
-          <button class="btn" data-signal>Meinem Menschen Bescheid sagen</button>
-          <a class="btn ghost" href="#notfall">Mein Notfallkoffer</a>
+        <button class="btn primary-btn" id="just-here">Heute nur kurz hier sein</button>
+      </div>
+
+      <div class="task-links">
+        <button class="link-btn" id="more-task">Noch eine kleine Sache</button>
+        <button class="link-btn" id="add-task">Eigene Aufgabe</button>
+        <button class="link-btn" id="change-energy">Kraft neu einschätzen</button>
+      </div>
+
+      <div class="starters" id="starters">
+        <div class="starter" id="routine-now"></div>
+        <div class="starter" id="together">
+          <span class="small" id="together-text">Fang mit anderen gemeinsam an. Fünf Minuten, jede für sich.</span>
+          <button class="btn" id="together-btn">Gemeinsam anfangen</button>
         </div>
+        <details class="later" id="routines">
+          <summary>Alle Routinen und Erinnerungen</summary>
+          <ul class="later-list" id="routine-list"></ul>
+        </details>
       </div>
-
-      <div class="own-nudge" id="own-nudge">
-        <p><strong>Was würde dir heute guttun?</strong> Eigene Aufgaben zählen genauso. Du kennst dich am besten.</p>
-        <button class="btn primary-btn" id="add-task">Eigene Aufgabe</button>
-      </div>
-
-      <div class="together" id="together">
-        <span class="small" id="together-text">Fang mit anderen gemeinsam an. Fünf Minuten, jeder für sich.</span>
-        <button class="btn" id="together-btn">Gemeinsam anfangen</button>
-      </div>
-
-      <div class="row-gap">
-        <button class="btn dashed" id="more-task">Noch eine kleine Sache</button>
-        <button class="btn ghost" id="change-energy">Kraft neu einschätzen</button>
-      </div>
-
-      <details class="later" id="routines">
-        <summary>Routine übernehmen</summary>
-        <p class="muted small">Drei kleine Schritte, die zusammengehören. Mit einem Tipp stehen sie bei Heute.</p>
-        <ul class="later-list" id="routine-list"></ul>
-      </details>
-
-      <details class="later" id="later">
-        <summary>Größere Schritte für bessere Tage</summary>
-        <p class="muted small">Für Tage mit etwas mehr Kraft. Nimm dir höchstens einen davon dazu.</p>
-        <ul class="later-list" id="later-list"></ul>
-      </details>
     </section>
 
     <aside class="side-col">
-      <section class="card soft-green" aria-labelledby="h-why">
-        <h2 id="h-why">Erst machen, dann kommt die Kraft</h2>
-        <p>Bei Depression kommt die Motivation oft nicht von allein. Viele erleben, dass eine kleine Handlung leichter fällt als gedacht und manchmal etwas in Bewegung bringt. Ob eine bestimmte Aufgabe heute hilft, kann niemand versprechen. Die Idee stammt aus der Verhaltensaktivierung, die in Studien über mehrere Wochen untersucht wurde.</p>
-        <a class="btn primary-btn" href="#verstehen">Mehr verstehen</a>
-      </section>
+      <nav class="card quick" aria-label="Schnellzugriff">
+        <button class="quick-row" data-support><span><strong>Unterstützung</strong><span class="small muted">Jemandem schreiben oder Bescheid sagen</span></span></button>
+        <a class="quick-row" href="#notfall"><span><strong>Notfallkoffer</strong><span class="small muted">Dein Plan und Nummern, rund um die Uhr</span></span></a>
+        <a class="quick-row" href="#tagebuch"><span><strong>Tagebuch</strong><span class="small muted" id="diary-prompt-mini"></span></span></a>
+      </nav>
 
-      <section class="card soft-violet" id="profile-nudge" hidden aria-labelledby="h-pn">
-        <h2 id="h-pn">Erzähl Ambra etwas über dich</h2>
-        <p class="small">Ein paar Fragen zu dem, was dir guttut, welche Bewegung du magst und was du gern isst. Damit werden Aufgaben, Rezepte und Belohnungen persönlicher. Alles ist freiwillig und bleibt auf deinem Gerät.</p>
-        <div class="row-gap">
-          <a class="btn primary-btn" href="#ueber">Fragen ansehen</a>
-          <button class="btn ghost" id="profile-later">Später</button>
-        </div>
-      </section>
-
-      <section class="card" aria-labelledby="h-body-mini">
-        <h2 id="h-body-mini">Bewegung &amp; Essen</h2>
-        <p class="small muted" id="body-mini"></p>
-        <a class="btn" href="#koerper">Ansehen</a>
-      </section>
-
-      <section class="card" id="diary-suggest" aria-labelledby="h-suggest" hidden>
-        <h2 id="h-suggest">Aus deinem Tagebuch</h2>
+      <section class="card nudge" id="diary-suggest" aria-labelledby="h-suggest" hidden>
+        <h2 id="h-suggest" class="h-small">Aus deinem Tagebuch</h2>
         <p class="muted small">Ideen aus dem, was du geschrieben hast. Nur auf deinem Gerät ausgewertet.</p>
         <ul class="later-list" id="suggest-list"></ul>
       </section>
 
-      <section class="card" aria-labelledby="h-note">
-        <h2 id="h-note">Ein paar Worte für heute</h2>
-        <p class="muted small" id="diary-prompt-mini"></p>
-        <a class="btn" href="#tagebuch">Ins Tagebuch schreiben</a>
+      <section class="card soft-violet nudge" id="profile-nudge" hidden aria-labelledby="h-pn">
+        <h2 id="h-pn" class="h-small">Erzähl Ambra etwas über dich</h2>
+        <p class="small">Ein paar freiwillige Fragen, damit Aufgaben, Rezepte und Belohnungen besser zu dir passen. Alles bleibt auf deinem Gerät.</p>
+        <div class="row-gap">
+          <a class="btn" href="#ueber">Fragen ansehen</a>
+          <button class="btn ghost" id="profile-later">Später</button>
+        </div>
       </section>
+
+      <section class="card nudge" id="install-card" hidden>
+        <h2 class="h-small">Ambra auf den Startbildschirm</h2>
+        <p class="small">Dann ist Ambra mit einem Tipp da, direkt neben deinen anderen Apps.</p>
+        <div class="row-gap">
+          <a class="btn" href="#mehr">So geht es</a>
+          <button class="btn ghost" id="install-dismiss">Nicht jetzt</button>
+        </div>
+      </section>
+
+      <div class="card soft-violet week-card" id="week-card" hidden>
+        <h2 class="h-small">Diese Woche</h2>
+        <div class="big-row"><span class="big num" id="days-count"></span><span class="big-sub" id="days-sub">Tage mit einem kleinen Sieg</span></div>
+        <div class="week-dots" id="week-dots"></div>
+        <p class="small" id="week-note"></p>
+      </div>
     </aside>
-  </div>
-
-  <div class="card soft-violet week-card">
-    <h2 class="h-small">Diese Woche</h2>
-    <div class="big-row"><span class="big num" id="days-count">0</span><span class="big-sub">Tage mit einem kleinen Sieg</span></div>
-    <div class="week-dots" id="week-dots"></div>
-    <p class="small" id="week-note"></p>
-  </div>
-
-  <div class="card" id="install-card" hidden>
-    <h2 class="h-small">Ambra auf den Startbildschirm</h2>
-    <p class="small">Dann ist Ambra mit einem Tipp da, direkt neben deinen anderen Apps.</p>
-    <div class="row-gap">
-      <a class="btn primary-btn" href="#mehr">So geht es</a>
-      <button class="btn ghost" id="install-dismiss">Nicht jetzt</button>
-    </div>
   </div>
 </section>
 
 <section id="tab-woche" class="tab" data-name="woche" hidden>
   <div class="section-head">
     <h1>Woche und Verlauf</h1>
-    <p class="lead">Wochenziele fangen jeden Montag freundlich neu an. Es ist egal, an welchen Tagen du sie schaffst.</p>
+    <p class="lead">Es ist egal, an welchen Tagen du deine Wochenziele schaffst. Was du geschafft hast, bleibt im Verlauf.</p>
   </div>
   <div class="card">
     <div class="row-between"><h2>Wochenziele</h2><span class="num muted" id="kw"></span></div>
@@ -184,6 +156,11 @@
     <p class="bonus-note" id="week-bonus"></p>
     <button class="btn dashed" id="add-goal">Eigenes Wochenziel</button>
   </div>
+  <details class="card later later-card" id="later">
+    <summary>Größere Schritte für bessere Tage</summary>
+    <p class="muted small">Für Tage mit etwas mehr Kraft. Nimm dir höchstens einen davon zu Heute dazu.</p>
+    <ul class="later-list" id="later-list"></ul>
+  </details>
   <div class="card" id="insights-card">
     <h2>Was dir hilft</h2>
     <div id="insights"></div>
@@ -314,14 +291,24 @@
 <section id="tab-notfall" class="tab" data-name="notfall" hidden>
   <div class="section-head">
     <h1>Mein Notfallkoffer</h1>
-    <p class="lead">Ein Plan für Tage, an denen es kippt. Füll ihn an einem besseren Tag aus, dann ist er da, wenn du ihn brauchst. Er bleibt nur auf deinem Gerät.</p>
+  </div>
+  <div class="card soft-violet sos">
+    <h2>Wenn es jetzt gerade schwer ist</h2>
+    <a class="btn call" href="tel:08001110111">Telefonseelsorge 0800 111 0 111</a>
+    <a class="btn call alt" href="tel:08001110222">Telefonseelsorge 0800 111 0 222</a>
+    <a class="btn call danger" href="tel:112">Notruf 112 bei akuter Gefahr</a>
+    <p class="small">Kostenlos und rund um die Uhr. In Italien: Telefono Amico <a href="tel:0223272327">02 2327 2327</a>.</p>
+    <h3>Zwei Dinge, die du sofort tun kannst</h3>
+    <p class="small"><strong>Langsam ausatmen.</strong> Atme ruhig ein und zähl dabei bis vier. Atme länger aus und zähl bis sechs. Zwei Minuten lang.</p>
+    <p class="small"><strong>Im Raum ankommen.</strong> Nenn fünf Dinge, die du siehst, vier, die du hörst, drei, die du fühlst, zwei, die du riechst, eines, das du schmeckst.</p>
+    <p class="small">Und wenn du kannst: Geh zu einem Menschen oder <button class="link-btn inline" data-open-company>schreib jemandem</button>.</p>
+  </div>
+  <div class="card" id="kit-own" hidden></div>
+  <div class="section-head kit-head">
+    <h2>Dein eigener Plan</h2>
+    <p class="small">Füll ihn an einem besseren Tag aus, dann ist er da, wenn du ihn brauchst. Er bleibt nur auf deinem Gerät. Der Aufbau folgt dem Sicherheitsplan nach Stanley und Brown, der in der Krisenhilfe verbreitet ist. Am besten füllst du ihn mit deiner Therapeutin oder einem vertrauten Menschen aus.</p>
   </div>
   <form class="card profile-form" id="kit-form" autocomplete="off"></form>
-  <div class="card">
-    <h2 class="h-small">Immer erreichbar</h2>
-    <p class="small">Telefonseelsorge, kostenlos und rund um die Uhr: <a href="tel:08001110111">0800 111 0 111</a> oder <a href="tel:08001110222">0800 111 0 222</a>. Bei akuter Gefahr: <a href="tel:112">112</a>.</p>
-    <p class="small muted">Der Aufbau folgt dem Sicherheitsplan nach Stanley und Brown, der in der Krisenhilfe verbreitet ist. Am besten füllst du ihn mit deiner Therapeutin oder einem vertrauten Menschen aus.</p>
-  </div>
 </section>
 
 <section id="tab-bericht" class="tab" data-name="bericht" hidden>
@@ -347,8 +334,9 @@
     <a class="card more-link" href="#ueber"><h2 class="h-small">Über mich</h2><p class="small muted">Freiwillige Fragen, damit Ambra besser zu dir passt.</p></a>
     <a class="card more-link" href="#koerper"><h2 class="h-small">Bewegung &amp; Essen</h2><p class="small muted">Bewegung für die Woche und einfache Rezepte.</p></a>
     <a class="card more-link" href="#verstehen"><h2 class="h-small">Verstehen</h2><p class="small muted">Was bei Depression passiert, und was hilft.</p></a>
-    <a class="card more-link" href="#reden"><h2 class="h-small">Reden</h2><p class="small muted">Mit einer KI reden, mit einem passenden Einstiegstext.</p></a>
-    <a class="card more-link" href="#teilen"><h2 class="h-small">Mit einem Menschen teilen</h2><p class="small muted">Ein Link für deinen Partner oder eine Freundin.</p></a>
+    <a class="card more-link" href="#teilen"><h2 class="h-small">Link für deinen Menschen</h2><p class="small muted">Einmal einrichten. Dann sieht dein Partner oder eine Freundin deine kleinen Siege.</p></a>
+    <a class="card more-link" href="#reden"><h2 class="h-small">Mit einer KI reden</h2><p class="small muted">Ein Einstiegstext, damit sie dir gut zuhört.</p></a>
+    <a class="card more-link" href="#rechtliches"><h2 class="h-small">Impressum und Datenschutz</h2><p class="small muted">Wer hinter Ambra steht und was mit deinen Daten passiert.</p></a>
   </div>
 
   <section class="card" aria-labelledby="h-install">
@@ -373,12 +361,11 @@
 
 <section id="tab-reden" class="tab" data-name="reden" hidden>
   <div class="section-head">
-    <h1>Reden</h1>
-    <p class="lead">Ein eigener Gesprächsbereich in Ambra ist noch in Arbeit. Bis dahin kannst du mit einer KI deiner Wahl reden. Mit dem Text unten weiß sie, wie sie dir zuhören soll.</p>
+    <h1>Mit einer KI reden</h1>
+    <p class="lead">Du kannst mit einer KI deiner Wahl reden. Mit unserem Einstiegstext weiß sie, wie sie dir zuhören soll.</p>
   </div>
   <div class="card">
     <h2>So geht es</h2>
-    <p class="pill-warm">Noch in Bearbeitung</p>
     <fieldset class="choice">
       <legend>Was möchtest du heute?</legend>
       <label class="choice-opt"><input type="radio" name="talk-goal" value="erzaehlen" checked> Ich möchte erzählen</label>
@@ -391,6 +378,12 @@
       <li>Schreib darunter, wie es dir heute geht. Ein Satz reicht.</li>
     </ol>
     <button class="btn primary-btn" id="copy-prompt">Text kopieren</button>
+    <div class="row-gap">
+      <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Claude öffnen</a>
+      <a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT öffnen</a>
+    </div>
+    <details class="prompt-details">
+    <summary>Text ansehen</summary>
     <div class="prompt-box" id="prompt-text" tabindex="0" aria-label="Text für die KI">Ich möchte mit dir auf Deutsch über depressive Gefühle sprechen. Mir geht es gerade nicht gut. Manchmal weiß ich selbst nicht genau, was mir fehlt oder was mir helfen würde. Dann möchte ich trotzdem mit dir reden können, auch wenn ich nur einen Satz schreibe.
 
 Wie du mir zuhören sollst
@@ -434,10 +427,7 @@ Wenn ich Kontakte möchte, frag nach meinem aktuellen Aufenthaltsort, sofern du 
 Wenn ich andeute, dass ich mir etwas antun könnte oder gerade nicht sicher bin, frag ruhig und direkt, ob ich im Moment daran denke, mir das Leben zu nehmen, und ob unmittelbare Gefahr besteht. Bei unmittelbarer Gefahr sag mir sofort, dass ich den örtlichen Notruf oder eine Notaufnahme kontaktieren und, wenn möglich, eine Person in meiner Nähe dazuholen soll. Warte dafür nicht auf die Antwort auf eine Ortsfrage. Mach klar, dass du selbst keine Hilfe rufen oder meine Sicherheit überwachen kannst.
 
 Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, was heute los ist, antworte direkt darauf. Wenn dort noch nichts steht, stell mir eine einzige kurze Frage mit Antwortmöglichkeiten. Ich möchte das Gespräch beginnen können, ohne zuerst meine ganze Geschichte erzählen zu müssen.</div>
-    <div class="row-gap">
-      <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Claude öffnen</a>
-      <a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT öffnen</a>
-    </div>
+    </details>
     <p class="small muted" id="prompt-extra"></p>
     <p class="small muted">Eine KI ist keine Therapeutin. Was du dort schreibst, geht an den jeweiligen Anbieter, nicht an Ambra. </p>
     <button class="btn ghost" data-open-help>Mir geht es gerade sehr schlecht</button>
@@ -445,13 +435,13 @@ Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, w
   <div class="card">
     <h2>Lieber mit einem Menschen reden</h2>
     <p class="small">Die ersten Worte sind oft das Schwerste. Hier ist ein Text, den du anpassen und an jemanden schicken kannst, dem du vertraust.</p>
-    <button class="btn primary-btn" data-open-company>Jemanden um Gesellschaft bitten</button>
+    <button class="btn primary-btn" data-open-company>Jemandem schreiben</button>
   </div>
 </section>
 
 <section id="tab-teilen" class="tab" data-name="teilen" hidden>
   <div class="section-head">
-    <h1>Mit einem Menschen teilen</h1>
+    <h1>Link für deinen Menschen</h1>
     <p class="lead">Dein Partner oder eine Freundin bekommt einen Link. Dort steht nur, was du heute und diese Woche geschafft hast. Die Person kann dir ein Herz schicken oder dir eine Belohnung schenken.</p>
   </div>
   <div class="card" id="share-off">
@@ -474,7 +464,7 @@ Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, w
       <button class="btn primary-btn" id="share-copy">Link kopieren</button>
       <button class="btn" id="share-send" hidden>Link senden</button>
     </div>
-    <button class="btn" data-signal>Heute ist ein schwerer Tag, Bescheid sagen</button>
+    <button class="btn" data-signal>Heute ist ein schwerer Tag</button>
     <h2 class="h-small">Herzen für dich</h2>
     <div id="hearts" class="hearts"></div>
     <button class="btn ghost" id="share-stop">Teilen beenden und Link löschen</button>
@@ -523,11 +513,42 @@ Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, w
   </div>
 </section>
 
+<section id="tab-rechtliches" class="tab" data-name="rechtliches" hidden>
+  <div class="section-head">
+    <h1>Impressum und Datenschutz</h1>
+  </div>
+  <div class="card legal">
+    <h2>Impressum</h2>
+    <p>Angaben nach § 5 DDG</p>
+    <p>Joseph Grossmann-Hensel<br><span id="legal-address">Anschrift wird ergänzt</span></p>
+    <p>Kontakt: <span id="legal-mail">E-Mail wird ergänzt</span></p>
+    <p class="small muted">Ambra ist ein privates Projekt und kein Medizinprodukt. Es ersetzt keine Diagnose und keine Behandlung.</p>
+  </div>
+  <div class="card legal">
+    <h2>Datenschutz</h2>
+    <p class="small muted">Stand: Dezember 2026</p>
+    <h3>Kurz gesagt</h3>
+    <p>Ambra hat keine Konten, keine Werbung, keine Analyse-Tools und setzt keine Cookies. Fast alles, was du eingibst, bleibt auf deinem Gerät.</p>
+    <h3>Was nur auf deinem Gerät liegt</h3>
+    <p>Kraft, Gefühle, Aufgaben, Punkte, Tagebuch, Brief an morgen, Notfallkoffer und deine Antworten bei „Über mich“ speichert dein Browser lokal. Ambra kann diese Daten nicht sehen. Du löschst sie, indem du die Website-Daten im Browser löschst. Eine Sicherung erstellst nur du selbst.</p>
+    <h3>Aufruf der Seite</h3>
+    <p>Ambra läuft bei Cloudflare, Inc. (USA). Beim Aufruf verarbeitet Cloudflare technisch nötige Daten wie deine IP-Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert. Die Schriften liegen auf dem Ambra-Server selbst, es werden keine Google-Server aufgerufen.</p>
+    <h3>Link für deinen Menschen</h3>
+    <p>Nur wenn du ihn einrichtest, speichert Ambra bei Cloudflare: den Namen, den du angibst, deine heute erledigten Aufgaben, die Zahl der Tage mit einem kleinen Sieg, deine Wochenziele und, falls du es sendest, dass heute ein schwerer Tag ist. Dazu kommen Herzen und geschenkte Belohnungen. Sehen kann das nur, wer den Link hat. Tagebuch, Kraft, Gefühle und Punkte werden nie geteilt. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a und Art. 9 Abs. 2 lit. a DSGVO). Du widerrufst sie, indem du den Link beendest, dann wird alles sofort gelöscht. Nach 60 Tagen ohne Aktualisierung löscht Ambra alles automatisch.</p>
+    <h3>Gemeinsam anfangen</h3>
+    <p>Wenn du auf „Gemeinsam anfangen“ tippst, speichert Ambra nur einen Zeitpunkt, ohne Bezug zu dir. Er wird nach zehn Minuten gelöscht.</p>
+    <h3>Links zu anderen Diensten</h3>
+    <p>Wenn du Claude, ChatGPT oder WhatsApp öffnest, gelten deren Datenschutzbestimmungen. Ambra überträgt dabei nichts.</p>
+    <h3>Deine Rechte</h3>
+    <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO). Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
+  </div>
+</section>
+
 </main>
 
 <footer class="foot" id="app-footer">
   <button class="help-link" id="help-open">Mir geht es gerade sehr schlecht</button>
-  <p class="foot-note">gebaut mit Liebe, für schwere Tage</p>
+  <p class="foot-note">gebaut mit Liebe, für schwere Tage · <a href="#rechtliches">Impressum und Datenschutz</a></p>
 </footer>
 </div>
 
@@ -586,8 +607,19 @@ Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, w
   <div class="dialog-actions"><button class="btn primary-btn" id="why-close">Verstanden</button></div>
 </dialog>
 
+<dialog id="support-dialog" class="dialog">
+  <h2>Unterstützung</h2>
+  <p class="muted">Was brauchst du gerade?</p>
+  <div class="support-list">
+    <button class="support-opt" data-open-company><strong>Jemandem schreiben</strong><span class="small muted">Eine fertige Nachricht, die du anpasst und per WhatsApp oder SMS schickst.</span></button>
+    <button class="support-opt" id="sup-signal"><strong id="sup-signal-title">Sagen, dass heute ein schwerer Tag ist</strong><span class="small muted" id="sup-signal-text"></span></button>
+    <a class="support-opt" href="#notfall"><strong>Notfallkoffer und Nummern</strong><span class="small muted">Dein Plan und Hilfe rund um die Uhr.</span></a>
+  </div>
+  <div class="dialog-actions"><button class="btn ghost" id="support-close">Schließen</button></div>
+</dialog>
+
 <dialog id="company-dialog" class="dialog">
-  <h2>Jemanden um Gesellschaft bitten</h2>
+  <h2>Jemandem schreiben</h2>
   <label for="company-text">Deine Nachricht, du kannst sie ändern</label>
   <textarea id="company-text" class="field" rows="4" maxlength="400"></textarea>
   <div class="chips" id="company-chips"></div>

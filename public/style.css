@@ -1,4 +1,8 @@
 /* Hallmark · shape: app screen · posture: restrained · hero: check-in card · nav: top tabs + bottom bar · footer: crisis link · fonts: Schibsted Grotesk + Atkinson Hyperlegible Next (user named, Ambra Farbsystem) · surface: flat cards with hairline · imagery: none */
+@font-face{font-family:"Atkinson Hyperlegible Next"; font-style:normal; font-weight:400; font-display:swap; src:url(/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible Next"; font-style:normal; font-weight:600; font-display:swap; src:url(/fonts/atkinson-hyperlegible-next-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk"; font-style:normal; font-weight:600; font-display:swap; src:url(/fonts/schibsted-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk"; font-style:normal; font-weight:700; font-display:swap; src:url(/fonts/schibsted-grotesk-latin-700-normal.woff2) format("woff2")}
 /* Ambra. Eine Farbfamilie (Violett), Unterschiede über Helligkeit. Flache Karten mit Rand, Schatten nur für Dialoge. 4px-Raster. */
 
 :root{
@@ -136,7 +140,6 @@ textarea.field{resize:vertical; line-height:1.6}
 .task.pop .box{animation:pop .4s ease-out}
 @keyframes pop{50%{transform:scale(1.2)}}
 @media (min-width:600px){.task .tag{display:inline-block}}
-.own-nudge{background:var(--card-tint); border:1.5px dashed var(--secondary); border-radius:var(--r); padding:16px; display:flex; flex-direction:column; gap:12px}
 .later{border-top:1px solid var(--line); padding-top:12px}
 .later summary{cursor:pointer; font-weight:600; color:var(--ink-soft); min-height:44px; display:flex; align-items:center}
 .later[open] summary{margin-bottom:8px}
@@ -365,8 +368,6 @@ textarea.field{resize:vertical; line-height:1.6}
 .feel-group{display:flex; flex-direction:column; gap:4px}
 .feel-group .chips{margin-top:0}
 .chip-btn.on{background:var(--primary); border-color:var(--primary); color:var(--on-dark)}
-.together{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:12px 16px; border:1px solid var(--line); border-radius:var(--r); background:var(--card-tint)}
-.together .small{flex:1 1 200px; color:var(--ink-soft)}
 .together-dialog{text-align:center}
 .td-timer{font-size:56px; line-height:1; color:var(--primary); margin:16px 0}
 .together-dialog .dialog-actions{justify-content:center}
@@ -386,3 +387,28 @@ textarea.field{resize:vertical; line-height:1.6}
   .report{border:none; padding:0}
   .rep-day{-webkit-print-color-adjust:exact; print-color-adjust:exact}
 }
+
+/* Runde 6 */
+.task-links{display:flex; flex-wrap:wrap; gap:4px 16px}
+.starters{display:flex; flex-direction:column; border-top:1px solid var(--line)}
+.starter{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:12px 0; border-bottom:1px solid var(--line)}
+.starter > .small{flex:1 1 200px; color:var(--ink-soft)}
+.starters .later{border-top:none; padding-top:0}
+.quick{padding:4px 16px}
+.quick-row{display:flex; align-items:center; width:100%; min-height:56px; padding:12px 0; background:none; border:none; border-bottom:1px solid var(--line); font:inherit; text-align:left; color:var(--ink); text-decoration:none; cursor:pointer}
+.quick-row:last-child{border-bottom:none}
+.quick-row > span{display:flex; flex-direction:column; gap:2px}
+.quick-row::after{content:"›"; margin-left:auto; padding-left:12px; font-size:24px; color:var(--secondary)}
+.quick-row:hover strong{color:var(--primary)}
+.side-col .nudge:not([hidden]) ~ .nudge{display:none}
+.support-list{display:flex; flex-direction:column; gap:8px; margin:12px 0}
+.support-opt{display:flex; flex-direction:column; gap:2px; text-align:left; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:var(--r-md); padding:12px 16px; text-decoration:none; cursor:pointer}
+.support-opt:hover{border-color:var(--secondary)}
+.sos{display:flex; flex-direction:column; gap:8px}
+.sos h3{font-size:17px; margin-top:8px}
+.link-btn.inline{padding:0; min-height:0; font-size:inherit}
+.kit-head{margin-top:16px}
+.later-card summary{font-size:19px}
+.prompt-details summary{cursor:pointer; font-weight:600; color:var(--ink-soft); min-height:44px; display:flex; align-items:center}
+.legal h3{font-size:17px; margin-top:8px}
+.foot-note a{color:inherit}

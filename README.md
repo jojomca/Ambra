@@ -14,3 +14,5 @@ Ambra ersetzt keine Therapie. Krisenhilfe in Deutschland: Telefonseelsorge 0800 
 ## Punktesystem
 
 Punkte nach Aufwand: kleine Aufgaben 5, mittlere 10, größere 15, große Schritte 25 bis 30, Bewegung und Kochen 20, Freude-Aufgaben nur 5. Höchstens 80 Punkte pro Tag aus Aufgaben. Wochenziele 20, alle zusammen 30. Sticker bringen keine Punkte, nur ein volles Kapitel gibt einen unangekündigten Bonus (50, 75, 100). Belohnungen kosten 50, 120, 300 und 600. Grundlage: Deci, Koestner und Ryan (1999) zu Belohnungen und innerer Motivation, Six u. a. (2021) zu Gamification in Apps gegen Depression.
+
+Die Schriften in public/fonts stehen unter der SIL Open Font License 1.1 (Schibsted Grotesk, Atkinson Hyperlegible Next).
