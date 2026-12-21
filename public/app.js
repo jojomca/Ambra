@@ -531,7 +531,7 @@
     $("#together").hidden = slot === "nacht";
     renderFeel(); renderRoutines(); loadTogether();
     const done = d.tasks.filter((t) => t.done).length;
-    $("#task-count").textContent = `${done} geschafft`;
+    $("#task-count").textContent = done ? `${done} geschafft` : "";
     setBar($("#day-bar"), d.tasks.length ? done / d.tasks.length : 0);
 
     const again = new Set((S.again[d.energy] || []).map((f) => f.id));

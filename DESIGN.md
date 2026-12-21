@@ -9,10 +9,10 @@ Ambra folgt dem Ambra-Farbsystem (Design-System-Artefakt https://claude.ai/artif
 
 ## Marke
 
-- Flächen und Schrift sind neutral und leicht warm wie Papier: Hintergrund #F7F5F2, Karten #FFFEFC, Text #1E1A24, Hilfstext #67616E, Linien #E6E1DB. Kein reines Weiß.
+- Flächen und Schrift sind neutral und kühl, mit einem Hauch Violett: Hintergrund #F5F4F8, Karten #FEFEFF, Flächen #EEEDF3, Text #18161F, Hilfstext #625F6E, Linien #E3E1EA. Kein reines Weiß.
+- Ambra darf nicht nach Claude aussehen: keine Creme-, Beige- oder Papiertöne, kein Orange, Bernstein oder Terrakotta, keine Serifen-Überschriften. (Bernstein wurde geprüft und abgelehnt.)
 - Violett (violet-50 bis violet-950, Markenfarbe #7C3AED) nur für Handlungen und Akzente: Hauptknöpfe, Links, aktiver Menüpunkt, Haken, Fortschritt, Kraft-Farben, Sticker, Punktzahlen.
 - Einzige weitere Farbe: Beerenrot #9F1239, nur für den Knopf „Mir geht es gerade sehr schlecht“ und echte Fehler. Kein Grün, Gelb oder Rosa.
-- Offen und noch nicht entschieden: ein warmer Bernstein-Ton als Erkennungszeichen. Erst nach Freigabe einbauen.
 - Logo: Wortmarke „ambra“ in Schibsted Grotesk 700, ohne Symbol und ohne farbigen Punkt. App-Icon: kleines „a“ in Weiß auf violet-700.
 - Schrift: Schibsted Grotesk (600/700) für Überschriften und Zahlen, Atkinson Hyperlegible Next (400/600) für alles andere. Ziffern im Fließtext kommen über `unicode-range` aus Schibsted Grotesk, weil Atkinson die Null mit Schrägstrich setzt. Fließtext 17px, Seitentitel 28 bis 34px, Kartentitel 22px.
 - Begrüßung oben ohne festen Spruch: Name, darunter ein ruhiger, wechselnder Satz (`HERO_LINES`). Später echte Sätze aus dem Nutzertest einsetzen.
