@@ -36,7 +36,39 @@
     { id: "mahlzeit", name: "Eine richtige Mahlzeit", hint: "Gern auch bestellt.", tag: "Essen", pts: 15, level: 3 },
     { id: "schlafzeit", name: "Zur gleichen Zeit ins Bett wie gestern", hint: "Ein fester Rhythmus hilft vielen.", tag: "Abend", pts: 15, level: 3 },
     { id: "yoga", name: "Zehn Minuten Yoga oder Dehnen", hint: "Ein Video reicht.", tag: "Bewegung", pts: 20, level: 3 },
+    { id: "dimmen", name: "Licht dimmen", hint: "Ein, zwei Lampen aus. Das sagt dem Körper, dass es Abend wird.", tag: "Abend", pts: 10, level: 1 },
+    { id: "handy", name: "Handy außer Reichweite vom Bett legen", hint: "Am besten gleich, nachdem du das hier abgehakt hast.", tag: "Abend", pts: 10, level: 1 },
+    { id: "bereitlegen", name: "Etwas für morgen bereitlegen", hint: "Kleidung oder Tasche. Das macht den Morgen leichter.", tag: "Zuhause", pts: 10, level: 2 },
+    { id: "ruhig", name: "Etwas Ruhiges bei gedimmtem Licht", hint: "Wenn der Schlaf nicht kommt, hilft vielen kurz aufstehen statt wach liegen.", tag: "Abend", pts: 10, level: 1 },
   ];
+
+  // ---------- Tageszeit ----------
+  // Der Tag beginnt um 5 Uhr. Wer um 1 Uhr nachts noch wach ist, ist noch im alten Tag.
+  const DAY_START = 5;
+  const nowL = () => new Date(Date.now() - DAY_START * 3600 * 1000);
+  const slotNow = (h = new Date().getHours()) => (h >= DAY_START && h < 11 ? "morgen" : h >= 11 && h < 17 ? "tag" : h >= 17 && h < 22 ? "abend" : "nacht");
+  // Wann eine Aufgabe passt. Nicht aufgeführt: morgens, tagsüber und abends, aber nicht nachts.
+  const ALL = ["morgen", "tag", "abend", "nacht"];
+  const WHEN = {
+    aufsetzen: ["morgen", "tag"], aufstehen: ["morgen", "tag"], licht: ["morgen", "tag"], kleidung: ["morgen", "tag"],
+    anrufen: ["tag", "abend"],
+    schlafzeit: ["abend", "nacht"], dimmen: ["abend", "nacht"], handy: ["abend", "nacht"], bereitlegen: ["abend"], ruhig: ["nacht"],
+    zaehne: ALL, wasser: ALL, essen: ALL, strecken: ALL, eincremen: ALL, lied: ALL, podcast: ALL, fenster: ALL,
+  };
+  // Grundaufgaben je nach Tageszeit. Nachts nur Dinge, die beim Runterkommen helfen.
+  const CORE_BY_SLOT = {
+    morgen: ["aufstehen", "zaehne", "wasser", "essen"],
+    tag: ["aufstehen", "zaehne", "wasser", "essen"],
+    abend: ["zaehne", "wasser", "essen", "bereitlegen"],
+    nacht: ["zaehne", "wasser", "dimmen", "handy"],
+  };
+  // Was der Mensch selbst dazugenommen hat, bleibt immer stehen.
+  const isOwnChoice = (t) => !!(t.done || t.keep || t.custom || t.big || t.goalId || t.sportId || t.fromDiary || t.here);
+  function fits(t, slot = slotNow()) {
+    if (isOwnChoice(t)) return true;
+    const w = WHEN[String(t.id).replace(/-klein$/, "")];
+    return w ? w.includes(slot) : slot !== "nacht";
+  }
 
   // Größere Schritte für bessere Tage
   const LATER = [
@@ -54,8 +86,7 @@
     { id: "l-hobby", name: "Eine Stunde für ein altes Hobby", tag: "Freude", pts: 40, fun: true },
   ];
 
-  // Grundaufgaben kommen jeden Tag, egal bei welcher Kraft
-  const CORE = ["aufstehen", "zaehne", "wasser", "essen"];
+  // Grundaufgaben kommen jeden Tag, egal bei welcher Kraft (je nach Tageszeit, siehe CORE_BY_SLOT)
   const EXTRA = { 1: 0, 2: 2, 3: 3 };
   const ENERGY_NOTE = {
     1: "Das sind deine Grundaufgaben. Heute reicht eine einzige davon.",
@@ -233,7 +264,7 @@
     s.rewards.forEach((r) => { if (!/^s\d$/.test(r.bg || "")) r.bg = "s5"; const d = DEFAULT_REWARDS.find((x) => x.id === r.id); if (d) r.cost = d.cost; });
     s.customGoals ??= []; s.customDaily ??= []; s.week ??= null; s.diary ??= {}; s.share ??= null; s.ui ??= {};
     s.profile ??= {}; s.sport ??= null;
-    const nd = new Date(); const tk = `${nd.getFullYear()}-${String(nd.getMonth() + 1).padStart(2, "0")}-${String(nd.getDate()).padStart(2, "0")}`;
+    const nd = new Date(Date.now() - 5 * 3600 * 1000); const tk = `${nd.getFullYear()}-${String(nd.getMonth() + 1).padStart(2, "0")}-${String(nd.getDate()).padStart(2, "0")}`;
     Object.keys(s.diary || {}).forEach((k) => {
       const d = s.diary[k]; d.entries ??= [];
       if (k !== tk && (d.text || "").trim()) { d.entries.push({ q: d.q || "", text: d.text, at: new Date(k + "T12:00:00").getTime() }); d.text = ""; }
@@ -248,9 +279,9 @@
 
   // ---------- Datum ----------
   const pad = (n) => String(n).padStart(2, "0");
-  const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  function monday(d = new Date()) { const m = new Date(d); m.setHours(12, 0, 0, 0); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return m; }
-  function isoWeek(d = new Date()) {
+  const dayKey = (d = nowL()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  function monday(d = nowL()) { const m = new Date(d); m.setHours(12, 0, 0, 0); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return m; }
+  function isoWeek(d = nowL()) {
     const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
     const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n);
     const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
@@ -328,16 +359,18 @@
   // ---------- Heute ----------
   const today = () => S.days[dayKey()];
 
-  function buildTasks(energy) {
+  function buildTasks(energy, slot = slotNow()) {
     const hidden = new Set(S.hidden);
-    const core = CORE.filter((id) => !hidden.has(id)).map((id) => POOL.find((p) => p.id === id));
-    const favs = (S.again[energy] || []).filter((f) => !hidden.has(f.id) && !CORE.includes(f.id));
-    const personal = energy >= 2 ? shuffle(personalTasks()).slice(0, 1) : [];
+    const coreIds = CORE_BY_SLOT[slot];
+    const core = coreIds.filter((id) => !hidden.has(id)).map((id) => POOL.find((p) => p.id === id));
+    const favs = (S.again[energy] || []).filter((f) => !hidden.has(f.id) && !coreIds.includes(f.id) && fits(f, slot));
+    const personal = energy >= 2 ? shuffle(personalTasks().filter((t) => fits(t, slot))).slice(0, 1) : [];
     const picked = [...core];
     const extras = [];
-    const pushX = (p) => { if (p && extras.length < EXTRA[energy] && !picked.some((x) => x.id === p.id) && !extras.some((x) => x.id === p.id)) extras.push(p); };
+    const maxX = slot === "nacht" ? Math.min(EXTRA[energy], 1) : EXTRA[energy];
+    const pushX = (p) => { if (p && extras.length < maxX && !picked.some((x) => x.id === p.id) && !extras.some((x) => x.id === p.id)) extras.push(p); };
     favs.slice(0, 2).forEach(pushX); personal.forEach(pushX);
-    const rest = shuffle(POOL.filter((p) => p.level <= energy && !hidden.has(p.id) && !CORE.includes(p.id)));
+    const rest = shuffle(POOL.filter((p) => p.level <= energy && !hidden.has(p.id) && !coreIds.includes(p.id) && fits(p, slot)));
     for (const p of rest) { if (!extras.some((x) => x.tag === p.tag)) pushX(p); }
     rest.forEach(pushX);
     const custom = S.customDaily.filter((c) => !hidden.has(c.id)).map((c) => ({ ...c }));
@@ -347,14 +380,42 @@
   function setEnergy(level) {
     const d = today();
     if (d && d.tasks) {
-      const kept = d.tasks.filter((t) => t.done || t.custom || t.big || t.goalId || t.fromDiary);
+      const kept = d.tasks.filter(isOwnChoice);
       const fresh = buildTasks(level).filter((t) => !t.custom && !kept.some((k) => k.id === t.id));
       d.tasks = [...kept, ...fresh];
-      d.energy = level;
+      d.energy = level; d.slot = slotNow();
     } else {
-      S.days[dayKey()] = { energy: level, tasks: buildTasks(level) };
+      S.days[dayKey()] = { energy: level, tasks: buildTasks(level), slot: slotNow() };
     }
     save(); renderAll();
+  }
+
+  // Wechselt die Tageszeit, werden offene Aufgaben, die nicht mehr passen, still ersetzt.
+  // Abends verschwindet also „Aus dem Bett aufstehen“, nachts bleibt nur Ruhiges.
+  function refitToday() {
+    const d = today(); if (!d || !d.tasks) return false;
+    const slot = slotNow();
+    if (d.slot === slot) return false;
+    d.slot = slot;
+    const coreIds = CORE_BY_SLOT[slot];
+    const has = (id) => d.tasks.some((x) => x.id === id);
+    d.tasks = d.tasks.flatMap((t) => {
+      if (fits(t, slot)) return [t];
+      const wasCore = Object.values(CORE_BY_SLOT).some((ids) => ids.includes(t.id));
+      let next = null;
+      if (wasCore) {
+        const id = coreIds.find((c) => !has(c) && !S.hidden.includes(c));
+        next = id && POOL.find((p) => p.id === id);
+      } else if (slot !== "nacht") {
+        const opts = shuffle(POOL.filter((p) => p.level <= Math.max(d.energy, 1) && !S.hidden.includes(p.id) && !has(p.id) && fits(p, slot)));
+        next = opts.find((p) => p.tag === t.tag) || opts[0];
+      }
+      if (!next) return [];
+      const n = { ...next, done: false };
+      d.tasks.push(n); // vorläufig, damit has() die neue Aufgabe kennt
+      return [n];
+    }).filter((t, i, arr) => arr.findIndex((x) => x.id === t.id) === i);
+    return true;
   }
 
   function toggleTask(id) {
@@ -395,7 +456,7 @@
   function onSmaller(id) { const t = today().tasks.find((x) => x.id === id); replaceTask(id, smallerOf(t)); toast("Kleiner ist völlig in Ordnung."); }
   function onOther(id) {
     const d = today(); const t = d.tasks.find((x) => x.id === id);
-    const opts = shuffle(POOL.filter((p) => p.level <= Math.max(d.energy, 1) && p.id !== id && !S.hidden.includes(p.id) && !d.tasks.some((x) => x.id === p.id)));
+    const opts = shuffle(POOL.filter((p) => p.level <= Math.max(d.energy, 1) && p.id !== id && !S.hidden.includes(p.id) && !d.tasks.some((x) => x.id === p.id) && fits(p)));
     if (!opts.length) { toast("Gerade keine andere Idee. Lass die Aufgabe einfach stehen."); return; }
     replaceTask(id, { ...opts[0], done: false }); toast("Hier ist etwas anderes.");
   }
@@ -425,7 +486,7 @@
 
   function moreTask() {
     const d = today(); if (!d) return;
-    const options = shuffle(POOL.filter((p) => p.level <= Math.max(d.energy, 2) && !S.hidden.includes(p.id) && !d.tasks.some((t) => t.id === p.id)));
+    const options = shuffle(POOL.filter((p) => p.level <= Math.max(d.energy, 2) && !S.hidden.includes(p.id) && !d.tasks.some((t) => t.id === p.id) && fits(p)));
     if (!options.length) { toast("Für heute ist alles da. Das reicht völlig."); return; }
     d.tasks.push({ ...options[0], done: false });
     save(); renderToday();
@@ -440,9 +501,8 @@
   }
 
   function renderToday() {
-    const now = new Date();
-    $("#today-date").textContent = now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
-    const h = now.getHours();
+    $("#today-date").textContent = nowL().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+    const h = new Date().getHours(); const slot = slotNow(h);
     const hello = h < 5 ? "Hallo, Nachteule." : h < 11 ? "Guten Morgen." : h < 18 ? "Hallo." : "Guten Abend.";
     const nm = (S.profile.name || "").trim();
     $("#greeting").innerHTML = `${nm ? esc(hello.replace(".", ", " + nm + ".")) : hello}<br>Heute zählt jeder kleine Sieg.`;
@@ -451,10 +511,12 @@
 
     const d = today();
     $("#checkin").hidden = !!d;
+    $("#checkin h2").textContent = slot === "nacht" ? "Es ist spät. Wie viel Kraft hast du gerade?" : "Wie viel Kraft hast du heute?";
     document.querySelector(".tasks-card").hidden = !d;
     if (!d) return;
 
-    $("#energy-note").textContent = ENERGY_NOTE[d.energy];
+    $("#energy-note").textContent = slot === "nacht" ? "Es ist spät. Jetzt geht es nur noch ums Runterkommen." : ENERGY_NOTE[d.energy];
+    $("#together").hidden = slot === "nacht";
     renderFeel(); renderRoutines(); loadTogether();
     const done = d.tasks.filter((t) => t.done).length;
     $("#task-count").textContent = `${done} geschafft`;
@@ -763,7 +825,7 @@
     return out.sort((x, y) => (y.a - y.b) - (x.a - x.b)).slice(0, 3);
   }
   function topFeelings(days = 28) {
-    const c = {}; const end = new Date();
+    const c = {}; const end = nowL();
     for (let i = 0; i < days; i++) { const d = new Date(end); d.setDate(end.getDate() - i); const f = S.days[dayKey(d)]?.feeling; if (f) c[f] = (c[f] || 0) + 1; }
     return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 3);
   }
@@ -824,8 +886,7 @@
     { id: "raus", name: "Kurz raus", steps: ["kleidung", "balkon", "wasser"], time: "14:00" },
   ];
   function routineForNow() {
-    const h = new Date().getHours();
-    return ROUTINES.find((r) => r.id === (h < 11 ? "morgen" : h < 17 ? "raus" : "abend"));
+    return ROUTINES.find((r) => r.id === { morgen: "morgen", tag: "raus", abend: "abend", nacht: "abend" }[slotNow()]);
   }
   function renderRoutineNow() {
     const r = routineForNow(); const d = today();
@@ -843,7 +904,7 @@
   function takeRoutine(id) {
     const r = ROUTINES.find((x) => x.id === id); const d = today(); if (!r || !d) return;
     let added = 0;
-    for (const sid of r.steps) { if (!d.tasks.some((t) => t.id === sid)) { const p = POOL.find((x) => x.id === sid); if (p) { d.tasks.push({ ...p, done: false }); added++; } } }
+    for (const sid of r.steps) { if (!d.tasks.some((t) => t.id === sid)) { const p = POOL.find((x) => x.id === sid); if (p) { d.tasks.push({ ...p, done: false, keep: true }); added++; } } }
     $("#routines").open = false; save(); renderToday();
     toast(added ? `„${r.name}“ steht jetzt bei Heute.` : "Die Schritte stehen schon bei Heute.");
   }
@@ -896,7 +957,7 @@
   }
   function saveLetter() {
     const text = $("#letter-input").value.trim(); if (!text) { toast("Schreib zuerst einen Satz."); return; }
-    const t = new Date(); t.setDate(t.getDate() + 1);
+    const t = nowL(); t.setDate(t.getDate() + 1);
     S.letter = { text, for: dayKey(t), read: false }; $("#letter-input").value = ""; save();
     toast("Hinterlegt. Morgen früh wartet er bei Heute auf dich.");
   }
@@ -921,7 +982,7 @@
 
   // ---------- Bericht ----------
   function renderReport() {
-    const end = new Date(); end.setHours(12, 0, 0, 0); const start = new Date(end); start.setDate(end.getDate() - 27);
+    const end = nowL(); end.setHours(12, 0, 0, 0); const start = new Date(end); start.setDate(end.getDate() - 27);
     const keys = []; for (let i = 0; i < 28; i++) { const d = new Date(start); d.setDate(start.getDate() + i); keys.push(dayKey(d)); }
     const en = { 1: 0, 2: 0, 3: 0 }; let wins = 0; const taskCount = {};
     keys.forEach((k) => { const d = S.days[k]; if (!d) return; if (d.energy) en[d.energy]++; if (hasWin(d)) wins++; (d.tasks || []).filter((t) => t.done && !t.here).forEach((t) => (taskCount[t.name] = (taskCount[t.name] || 0) + 1)); });
@@ -1015,7 +1076,7 @@
     save(); renderWeek(); toast("Entfernt.");
   }
   function renderCalendar() {
-    const end = new Date(); end.setHours(12, 0, 0, 0);
+    const end = nowL(); end.setHours(12, 0, 0, 0);
     const start = monday(end); start.setDate(start.getDate() - 21);
     const counts = { 1: 0, 2: 0, 3: 0 }; let wins = 0; const cells = [];
     for (let i = 0; i < 28; i++) {
@@ -1609,12 +1670,18 @@
   }
   let renderedDay = dayKey();
   function checkNewDay() {
-    if (location.hash.startsWith("#freund/") || dayKey() === renderedDay) return;
+    if (location.hash.startsWith("#freund/") || dayKey() === renderedDay) return false;
     renderedDay = dayKey(); ensureWeek(); askFirst(); renderAll(); route();
+    return true;
   }
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkNewDay(); });
-  window.addEventListener("focus", checkNewDay);
+  function onReturn() {
+    if (checkNewDay() || location.hash.startsWith("#freund/")) return;
+    if (refitToday()) { save(); renderAll(); }
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") onReturn(); });
+  window.addEventListener("focus", onReturn);
   setInterval(checkNewDay, 60 * 1000);
 
+  if (refitToday()) persist();
   ensureWeek(); askFirst(); renderLearn(); renderPrompt(); renderAll(); route(); checkNewHearts();
 })();
