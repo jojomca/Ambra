@@ -217,8 +217,8 @@
     $("#why-src").innerHTML = src ? `Quelle: <a href="${src[1]}" target="_blank" rel="noopener">${esc(src[0])}</a>` : "";
     $("#why-dialog").showModal();
   }
-  const xSvg = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9" fill="none" stroke-width="2.2" stroke-linecap="round"/></svg>';
-  const bulbSvg = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="bulb" d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.6.4.9 1 .9 1.7V17h5.8v-1c0-.7.3-1.3.9-1.7A6.5 6.5 0 0 0 12 2.5z"/><path class="base" d="M9.2 18.2h5.6v1.3a1.5 1.5 0 0 1-1.5 1.5h-2.6a1.5 1.5 0 0 1-1.5-1.5z"/></svg>';
+  const xSvg = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const bulbSvg = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2v.5h5v-.5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>';
 
   const LEARN = [
     { t: "Was ist eine Depression?", s: "Mehr als traurig sein.", src: ["nvl", "dda"],
@@ -500,12 +500,24 @@
     save(); renderToday(); toast("Dazugenommen. Du schaffst das in deinem Tempo.");
   }
 
+  // Ein ruhiger Satz unter der Begrüßung, jeden Tag ein anderer. Später durch echte Sätze aus dem Nutzertest ersetzen.
+  const HERO_LINES = [
+    "Schön, dass du reinschaust.",
+    "Du darfst klein anfangen.",
+    "Fang mit dem Leichtesten an.",
+    "Langsam ist auch ein Tempo.",
+    "Du musst heute nichts beweisen.",
+    "Pausen zählen auch.",
+    "Ein Glas Wasser ist schon ein Anfang.",
+    "Was heute nicht geht, darf warten.",
+  ];
   function renderToday() {
     $("#today-date").textContent = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
     const h = new Date().getHours(); const slot = slotNow(h);
     const hello = h < 5 ? "Hallo, Nachteule." : h < 11 ? "Guten Morgen." : h < 18 ? "Hallo." : "Guten Abend.";
     const nm = (S.profile.name || "").trim();
-    $("#greeting").innerHTML = `${nm ? esc(hello.replace(".", ", " + nm + ".")) : hello}<br>Heute zählt jeder kleine Sieg.`;
+    $("#greeting").textContent = nm ? hello.replace(".", ", " + nm + ".") : hello;
+    $("#hero-line").textContent = slot === "nacht" ? "Es ist spät. Mach es dir leicht." : HERO_LINES[Math.floor(fromKey(dayKey()).getTime() / 86400000) % HERO_LINES.length];
     $("#diary-prompt-mini").textContent = promptFor(dayKey());
     renderSuggest(); renderLetter();
 
@@ -523,15 +535,19 @@
     setBar($("#day-bar"), d.tasks.length ? done / d.tasks.length : 0);
 
     const again = new Set((S.again[d.energy] || []).map((f) => f.id));
+    // Offene Aufgabe: Hinweis und Punkte in einer Zeile. Erledigte Aufgabe: nur die bekommenen Punkte.
+    const meta = (t) => {
+      if (t.done) { const e = t.earned ?? ptsFor(t); return e ? `+${e}\u00A0Punkte` : ""; }
+      const p = `${ptsFor(t)}\u00A0Punkte`;
+      return t.hint ? `${esc(t.hint.replace(/[.!]$/, ""))}\u00A0· ${p}` : p;
+    };
     $("#low-mode").hidden = d.energy !== 1;
     // An Tagen mit fast keiner Kraft bleibt die Seite bewusst leer: nur Grundaufgaben und Hilfe.
     ["#starters", "#more-task", "#add-task"].forEach((sel) => ($(sel).hidden = d.energy === 1));
     const row = (t) => `
       <li class="task-wrap"><div class="task-row"><button class="task ${t.done ? "done" : ""}" data-task="${esc(t.id)}" aria-pressed="${t.done}">
         <span class="box">${t.done ? checkSvg : ""}</span>
-        <span class="txt"><span class="name">${esc(t.name)}</span>${t.hint ? `<span class="hint">${esc(t.hint)}</span>` : ""}</span>
-        <span class="tag">${esc(t.tag)}</span>
-        <span class="pts">+${t.done ? (t.earned ?? ptsFor(t)) : ptsFor(t)}</span>
+        <span class="txt"><span class="name">${esc(t.name)}</span>${meta(t) ? `<span class="hint">${meta(t)}</span>` : ""}</span>
       </button><div class="side-btns">${t.here ? "" : `<button class="why-btn" data-why="${esc(t.tag)}" aria-label="Warum hilft das?">${bulbSvg}</button>`}${t.here || t.done ? "" : `<button class="why-btn nope-btn ${openNope === t.id ? "on" : ""}" data-nope="${esc(t.id)}" aria-expanded="${openNope === t.id}" aria-label="Passt gerade nicht">${xSvg}</button>`}</div></div>
       ${t.here ? "" : t.done
         ? `<div class="task-more"><button class="link-btn ${again.has(t.id) ? "on" : ""}" data-again="${esc(t.id)}" aria-pressed="${again.has(t.id)}">${again.has(t.id) ? "Kommt an ähnlichen Tagen wieder" : "Würde ich wieder machen"}</button></div>`

@@ -9,11 +9,15 @@ Ambra folgt dem Ambra-Farbsystem (Design-System-Artefakt https://claude.ai/artif
 
 ## Marke
 
-- Nur eine Farbfamilie: Violett von violet-50 bis violet-950, Markenfarbe #7C3AED. Unterschiede entstehen über Helligkeit, nicht über Farbton.
-- Einzige Ausnahme: Beerenrot #9F1239, nur für den Knopf „Mir geht es gerade sehr schlecht“ und echte Fehler.
-- Kein Grün, Gelb, Rosa oder Grau mehr. Erfolg ist violet-800, Hilfstext ist #5B5670.
-- Schrift: Schibsted Grotesk (600/700) für Überschriften und Zahlen, Atkinson Hyperlegible Next (400/600) für alles andere. Fließtext 17px, Skala 15, 17, 21, 27, 34, 42.
+- Flächen und Schrift sind neutral und leicht warm wie Papier: Hintergrund #F7F5F2, Karten #FFFEFC, Text #1E1A24, Hilfstext #67616E, Linien #E6E1DB. Kein reines Weiß.
+- Violett (violet-50 bis violet-950, Markenfarbe #7C3AED) nur für Handlungen und Akzente: Hauptknöpfe, Links, aktiver Menüpunkt, Haken, Fortschritt, Kraft-Farben, Sticker, Punktzahlen.
+- Einzige weitere Farbe: Beerenrot #9F1239, nur für den Knopf „Mir geht es gerade sehr schlecht“ und echte Fehler. Kein Grün, Gelb oder Rosa.
+- Offen und noch nicht entschieden: ein warmer Bernstein-Ton als Erkennungszeichen. Erst nach Freigabe einbauen.
+- Logo: Wortmarke „ambra“ in Schibsted Grotesk 700, ohne Symbol und ohne farbigen Punkt. App-Icon: kleines „a“ in Weiß auf violet-700.
+- Schrift: Schibsted Grotesk (600/700) für Überschriften und Zahlen, Atkinson Hyperlegible Next (400/600) für alles andere. Ziffern im Fließtext kommen über `unicode-range` aus Schibsted Grotesk, weil Atkinson die Null mit Schrägstrich setzt. Fließtext 17px, Seitentitel 28 bis 34px, Kartentitel 22px.
+- Begrüßung oben ohne festen Spruch: Name, darunter ein ruhiger, wechselnder Satz (`HERO_LINES`). Später echte Sätze aus dem Nutzertest einsetzen.
 - Form: Karten 14px, Buttons und Eingaben 10px, Chips 6px. Keine Pillen. Karten flach mit 1px-Rand, Schatten nur für Dialoge.
+- Listen in Karten (Aufgaben, Routinen, Bewegung, Mehr) sind Zeilen mit Trennlinien, keine Kästen in der Karte. Symbole neben Aufgaben ohne Rahmen. Keine gestrichelten Rahmen.
 - Abstände im 4px-Raster.
 
 ## Harte Regeln

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ambra. Kleine Siege an schweren Tagen</title>
 <meta name="description" content="Ambra hilft dir an schweren Tagen mit sehr kleinen Aufgaben, Belohnungen, einem Tagebuch und verständlichen Erklärungen zu Depression.">
-<meta name="theme-color" content="#FAF5FF">
+<meta name="theme-color" content="#F7F5F2">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -18,10 +18,7 @@
 <div class="page">
 
 <header class="top" id="app-header">
-  <a href="#heute" class="logo" aria-label="Ambra, zur Startseite">
-    <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><polygon class="logo-star" points="20,2 24.5,13 36,11 28,20 36,29 24.5,27 20,38 15.5,27 4,29 12,20 4,11 15.5,13"/></svg>
-    <span>ambra<span class="dot">.</span></span>
-  </a>
+  <a href="#heute" class="logo" aria-label="Ambra, zur Startseite">ambra</a>
   <nav class="nav" aria-label="Hauptmenü">
     <a href="#heute" data-tab="heute">Heute</a>
     <a href="#woche" data-tab="woche">Woche</a>
@@ -42,10 +39,11 @@
 <section id="tab-heute" class="tab" data-name="heute">
   <div class="hero">
     <p class="date" id="today-date"></p>
-    <h1 id="greeting">Hallo.<br>Heute zählt jeder kleine Sieg.</h1>
+    <h1 id="greeting">Hallo.</h1>
+    <p class="hero-line" id="hero-line"></p>
   </div>
 
-  <div class="card soft-violet letter-card" id="letter-card" hidden>
+  <div class="card soft letter-card" id="letter-card" hidden>
     <h2 class="h-small">Ein Brief von dir, von gestern Abend</h2>
     <p class="letter-text" id="letter-text"></p>
     <button class="btn ghost" id="letter-done">Gelesen</button>
@@ -117,7 +115,7 @@
         <ul class="later-list" id="suggest-list"></ul>
       </section>
 
-      <section class="card soft-violet nudge" id="profile-nudge" hidden aria-labelledby="h-pn">
+      <section class="card soft nudge" id="profile-nudge" hidden aria-labelledby="h-pn">
         <h2 id="h-pn" class="h-small">Erzähl Ambra etwas über dich</h2>
         <p class="small">Ein paar freiwillige Fragen, damit Aufgaben, Rezepte und Belohnungen besser zu dir passen. Alles bleibt auf deinem Gerät.</p>
         <div class="row-gap">
@@ -135,7 +133,7 @@
         </div>
       </section>
 
-      <div class="card soft-violet week-card" id="week-card" hidden>
+      <div class="card soft week-card" id="week-card" hidden>
         <h2 class="h-small">Diese Woche</h2>
         <div class="big-row"><span class="big num" id="days-count"></span><span class="big-sub" id="days-sub">Tage mit einem kleinen Sieg</span></div>
         <div class="week-dots" id="week-dots"></div>
@@ -220,7 +218,7 @@
     <span id="next-label"></span>
     <div class="bar"><div class="bar-fill violet" id="next-bar"></div></div>
   </div>
-  <div class="card soft-violet" id="reward-ideas" hidden></div>
+  <div class="card soft" id="reward-ideas" hidden></div>
   <div class="reward-grid" id="reward-grid"></div>
   <button class="btn dashed" id="add-reward">Eigene Belohnung</button>
 
@@ -243,7 +241,7 @@
     <h1>Verstehen, was gerade passiert</h1>
     <p class="lead">Kurze Erklärungen in einfacher Sprache, mit Quellen. Für dich und für Menschen, die dich unterstützen.</p>
   </div>
-  <div class="card soft-violet course" id="course"></div>
+  <div class="card soft course" id="course"></div>
   <h2 class="h-small">Alle Texte</h2>
   <div class="learn-list" id="learn-list"></div>
   <p class="disclaimer">Ambra ersetzt keine Therapie und keine ärztliche Behandlung. Wenn es dir seit mehr als zwei Wochen fast jeden Tag schlecht geht, sprich mit deiner Hausarztpraxis oder einer Psychotherapeutin. In Deutschland vermittelt die 116117 Termine.</p>
@@ -292,7 +290,7 @@
   <div class="section-head">
     <h1>Mein Notfallkoffer</h1>
   </div>
-  <div class="card soft-violet sos">
+  <div class="card accent-card sos">
     <h2>Wenn es jetzt gerade schwer ist</h2>
     <a class="btn call" href="tel:08001110111">Telefonseelsorge 0800 111 0 111</a>
     <a class="btn call alt" href="tel:08001110222">Telefonseelsorge 0800 111 0 222</a>
@@ -476,7 +474,7 @@ Für deine erste Antwort: Wenn ich unter diesen Prompt schon geschrieben habe, w
     <h1 id="friend-title">Kleine Siege</h1>
     <p class="lead" id="friend-lead"></p>
   </div>
-  <div class="card soft-violet" id="friend-signal" hidden>
+  <div class="card accent-card" id="friend-signal" hidden>
     <h2 class="h-small">Heute ist ein schwerer Tag</h2>
     <p>Das wurde dir gerade mitgeteilt. Ein Herz, eine kurze Nachricht oder ein Anruf kann jetzt viel bedeuten. Ratschläge braucht es nicht.</p>
   </div>
