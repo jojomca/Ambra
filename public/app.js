@@ -501,7 +501,7 @@
   }
 
   function renderToday() {
-    $("#today-date").textContent = nowL().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+    $("#today-date").textContent = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
     const h = new Date().getHours(); const slot = slotNow(h);
     const hello = h < 5 ? "Hallo, Nachteule." : h < 11 ? "Guten Morgen." : h < 18 ? "Hallo." : "Guten Abend.";
     const nm = (S.profile.name || "").trim();
@@ -1109,7 +1109,7 @@
   let diaryTimer;
   function renderDiary() {
     const k = dayKey(); const d = S.diary[k];
-    $("#diary-date").textContent = fmtDay(k);
+    $("#diary-date").textContent = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
     $("#diary-prompt").textContent = promptFor(k);
     const ta = $("#diary-text");
     if (document.activeElement !== ta) ta.value = (d && d.text) || "";
